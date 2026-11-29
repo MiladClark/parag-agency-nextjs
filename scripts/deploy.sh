@@ -31,13 +31,12 @@ set +a
 PORT="${PORT:-3602}"
 
 command -v git >/dev/null 2>&1 || die "git is required"
-command -v pnpm >/dev/null 2>&1 || die "pnpm is required (corepack enable)"
-command -v node >/dev/null 2>&1 || die "node is required"
 
-NODE_MAJOR="$(node -p "process.versions.node.split('.')[0]")"
-if [ "$NODE_MAJOR" -lt 20 ]; then
-  die "Node >= 20.9 required (found $(node -v))"
-fi
+# Newest Node 22 from aaPanel (pnpm 11 needs >= 22.13); pnpm via Corepack.
+# shellcheck disable=SC1091
+. "$ROOT/scripts/aapanel-node.sh"
+require_node_22 || die "Node 22 (>= 22.13) is required — see the message above."
+command -v pnpm >/dev/null 2>&1 || die "pnpm is required (Corepack ships with Node 22: corepack enable pnpm)"
 
 # Ignore untracked server-only paths (.well-known, local uploads, etc.).
 # Tracked local edits are reset to match remote so deploy always wins.

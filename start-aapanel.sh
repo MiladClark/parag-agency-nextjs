@@ -16,6 +16,11 @@ set -a
 source .env
 set +a
 
+# Same Node as the aaPanel project (newest 22.x); pnpm 11 needs >= 22.13.
+# shellcheck disable=SC1091
+. "$ROOT/scripts/aapanel-node.sh"
+require_node_22 || exit 1
+
 if [ ! -d node_modules/next ]; then
   echo "[parag-agency] Installing dependencies..."
   if [ -f pnpm-lock.yaml ]; then
