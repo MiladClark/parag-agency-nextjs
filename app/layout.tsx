@@ -58,7 +58,7 @@ export async function generateMetadata(): Promise<Metadata> {
     verification: buildVerification(settings),
     openGraph: { siteName: SITE_NAME, locale: LOCALE, type: "website", images: [DEFAULT_OG_IMAGE] },
     twitter: { card: "summary_large_image", images: [DEFAULT_OG_IMAGE] },
-    ...(settings.indexing.noindex || settings.availability.mode !== "live"
+    ...(settings.indexing.noindex || settings.availability.mode === "coming-soon"
       ? {
           robots: {
             index: false,
@@ -100,7 +100,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <AppShell>{children}</AppShell>
           </>
         ) : (
-          <SiteStatus mode={settings.availability.mode} message={settings.availability.message} />
+          <SiteStatus mode={settings.availability.mode} message={settings.availability.message} contact={settings.contact} />
         )}
         </ContactProvider>
         <PageFlip />

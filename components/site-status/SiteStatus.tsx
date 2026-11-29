@@ -1,50 +1,88 @@
-import type { CSSProperties } from "react";
+import type { CmsContact } from "@/lib/contact";
+
+// Shown in place of the whole site while the panel's «وضعیت نمایش سایت» is not
+// «نمایش عادی». proxy.ts sends it with 503 (maintenance) or noindex (coming soon).
+// Deliberately short: logo, one line, one sentence, a way to reach us.
 
 type Mode = "maintenance" | "coming-soon";
 
-const copy = {
-  brand: "آژانس پاراگ",
-  latin: "PARAG",
-  tagline: "ایده‌ها در حال شکل گرفتن‌اند",
-  maintenance: "ما پشت صحنه مشغول ساختن تجربه‌ای بهتر هستیم. به‌زودی برمی‌گردیم.",
-  comingSoon: "اتفاق‌های تازه‌ای در راه است. اینجا به‌زودی خانهٔ ایده‌های بزرگ خواهد بود.",
+const COPY: Record<Mode, { title: string; text: string }> = {
+  maintenance: {
+    title: "به‌زودی برمی‌گردیم",
+    text: "سایت در حال به‌روزرسانی است. کمی بعد دوباره سر بزنید.",
+  },
+  "coming-soon": {
+    title: "به‌زودی",
+    text: "سایت تازهٔ پاراگ در راه است.",
+  },
 };
 
-export function SiteStatus({ mode, message }: { mode: Mode; message: string | null }) {
-  const maintenance = mode === "maintenance";
-  const title = maintenance ? "کمی مکث، برای بهتر شدن." : "به‌زودی، اینجا دیدنی می‌شود.";
-  const description = message || (maintenance ? copy.maintenance : copy.comingSoon);
-  const style = { "--status-accent": "#72f285", "--status-glow": "rgba(114,242,133,.2)" } as CSSProperties;
+export function SiteStatus({
+  mode,
+  message,
+  contact,
+}: {
+  mode: Mode;
+  message: string | null;
+  contact?: CmsContact;
+}) {
+  const copy = COPY[mode];
+  const phone = contact?.phone;
+  const tel = (contact?.phoneIntl || phone || "").replace(/[^\d+]/g, "");
+  const email = contact?.email;
 
   return (
-    <main className="site-status" style={style} dir="rtl">
-      <div className="site-status__grid" aria-hidden="true" />
-      <div className="site-status__orb site-status__orb--one" aria-hidden="true" />
-      <div className="site-status__orb site-status__orb--two" aria-hidden="true" />
-      <div className="site-status__frame">
-        <header className="site-status__header">
-          <div className="site-status__brand-mark" aria-hidden="true"><span /></div>
-          <div className="site-status__brand">
-            <strong>{copy.brand}</strong>
-            <span>{copy.latin}</span>
+    <main className="site-status" data-mode={mode} dir="rtl">
+      <div className="site-status__backdrop" aria-hidden="true">
+        <span className="site-status__blob site-status__blob--a" />
+        <span className="site-status__blob site-status__blob--b" />
+      </div>
+
+      <div className="site-status__inner">
+        <span className="site-status__logo">
+          {/* Vector logo: raster optimization is unnecessary. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo-big-light.svg" alt="پاراگ" width={179} height={48} className="theme-light-only" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo-big-dark.svg" alt="پاراگ" width={179} height={48} className="theme-dark-only" />
+        </span>
+
+        <span className="site-status__mark" aria-hidden="true">
+          {mode === "maintenance" ? (
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+            </svg>
+          ) : (
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.14-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.14a.5.5 0 0 1 .96 0L14.06 8.5A2 2 0 0 0 15.5 9.94l6.14 1.58a.5.5 0 0 1 0 .96L15.5 14.06a2 2 0 0 0-1.44 1.44l-1.58 6.14a.5.5 0 0 1-.96 0z" />
+            </svg>
+          )}
+        </span>
+
+        <h1 className="site-status__title">{copy.title}</h1>
+        <p className="site-status__text">{message || copy.text}</p>
+
+        {(tel || email) && (
+          <div className="site-status__contact">
+            {tel && phone && (
+              <a href={`tel:${tel}`} className="site-status__chip">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z" />
+                </svg>
+                <span dir="ltr">{phone}</span>
+              </a>
+            )}
+            {email && (
+              <a href={`mailto:${email}`} className="site-status__chip">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <rect x="2" y="4" width="20" height="16" rx="2" />
+                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                </svg>
+                <span dir="ltr">{email}</span>
+              </a>
+            )}
           </div>
-          <div className="site-status__header-line" />
-          <span className="site-status__header-label">یک تجربهٔ بهتر در راه است</span>
-        </header>
-
-        <section className="site-status__content" aria-labelledby="site-status-title">
-          <div className="site-status__eyebrow"><span className="site-status__pulse" />{maintenance ? "در حال به‌روزرسانی" : "به‌زودی رونمایی می‌شود"}<span className="site-status__eyebrow-line" /></div>
-          <p className="site-status__index" aria-hidden="true">{maintenance ? "01 / 02" : "02 / 02"}</p>
-          <h1 id="site-status-title">{title}</h1>
-          <p className="site-status__description">{description}</p>
-          <div className="site-status__signature"><span className="site-status__signature-line" />{copy.tagline}</div>
-        </section>
-
-        <footer className="site-status__footer">
-          <div className="site-status__footer-rule" />
-          <span>{copy.latin} <span className="site-status__footer-dot">•</span> {maintenance ? "در حال آماده‌سازی" : "در آستانهٔ آغاز"}</span>
-          <span>از همراهی شما سپاسگزاریم</span>
-        </footer>
+        )}
       </div>
     </main>
   );

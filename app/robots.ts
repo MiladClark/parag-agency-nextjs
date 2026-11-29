@@ -7,8 +7,16 @@ import { SITE_URL } from "@/lib/seo";
 export default async function robots(): Promise<MetadataRoute.Robots> {
   const { indexing, availability } = await getSiteSettings();
 
-  if (indexing.noindex || availability.mode !== "live") {
+  // Not launched yet: keep crawlers out entirely. (Maintenance never gets here —
+  // proxy.ts answers robots.txt with 503, which pauses crawling.)
+  if (availability.mode === "coming-soon") {
     return { rules: { userAgent: "*", disallow: "/" } };
+  }
+  // noindex: crawlers must still fetch pages to see the noindex (meta tag and
+  // X-Robots-Tag from proxy.ts). A Disallow would hide it and leave pages that
+  // are already indexed in the results. No sitemap either.
+  if (indexing.noindex) {
+    return { rules: { userAgent: "*", allow: "/" } };
   }
 
   return {
