@@ -175,7 +175,10 @@ function CarouselPanel({ index, chapter, active, load }: { index: number; chapte
   return (
     <article className="journey-carousel-panel" dir="rtl" aria-hidden={!active}>
       <motion.div className="journey-carousel-art" style={{ rotate, scale, opacity }} aria-hidden>
-        <Image src={`/images/journey/${artwork[index]}.webp`} alt="" width={900} height={900} sizes={CAROUSEL_ART_SIZES} loading={load ? "eager" : "lazy"} draggable={false} />
+        {/* Mounted only once the section is near, already eager: Chrome defers a
+            lazy image that sits three screens to the side and does not retry it
+            when `loading` later flips to eager, so the last step stayed empty. */}
+        {load && <Image src={`/images/journey/${artwork[index]}.webp`} alt="" width={900} height={900} sizes={CAROUSEL_ART_SIZES} loading="eager" draggable={false} />}
       </motion.div>
       <motion.div className="journey-carousel-copy" style={{ y: textY, opacity }}>
         <h3>{step.title}</h3>
