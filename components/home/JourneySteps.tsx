@@ -14,16 +14,23 @@ const tilts = [-8, 7, -6, 5];
 // visible gain). Square art drawn with object-fit: contain, so the rendered
 // width is the smaller of its column and its height.
 const PINNED_ART_SIZES = "(min-width: 1280px) 600px, 48vw"; // min(65svh, 600px) tall, 1.1fr column
-const SWIPE_ART_SIZES = "(min-width: 728px) 400px, (min-width: 419px) 55vw, 230px"; // clamp(230px, 55vw, 400px) tall
+const CAROUSEL_ART_SIZES = "(min-width: 728px) 360px, 50vw"; // clamp(190px, 36svh, 360px) tall, capped by the panel width
+const STATIC_ART_SIZES = "(min-width: 728px) 400px, (min-width: 419px) 55vw, 230px"; // clamp(230px, 55vw, 400px) tall
 
 function JourneyHeading() {
   return <h2 id="journey-title" className="journey-heading">چطور برند شما را <span className="text-gradient">رشد می‌دهیم</span></h2>;
 }
 
+/**
+ * Desktop: pinned 3D journey. Phones and tablets: the same idea in a phone
+ * layout, a carousel driven by the page scroll (no sideways swipe). Reduced
+ * motion: the four steps stacked, nothing moves.
+ */
 export function JourneySteps() {
   const desktop = useMediaQuery(DESKTOP_QUERY);
   const reduced = useMediaQuery("(prefers-reduced-motion: reduce)");
-  return desktop && !reduced ? <PinnedJourney /> : <SwipeJourney reduced={reduced} />;
+  if (reduced) return <StaticJourney />;
+  return desktop ? <PinnedJourney /> : <CarouselJourney />;
 }
 
 function PinnedJourney() {
@@ -106,15 +113,87 @@ function JourneyPanel({ index, progress, active, load }: { index: number; progre
   );
 }
 
-function SwipeJourney({ reduced }: { reduced: boolean }) {
+/* Scroll position → step (0..3) with a short rest at every step: the first and
+   last REST of each step-to-step stretch hold still so the text can be read,
+   the middle slides with a smoothstep. */
+const LAST_STEP = journeySteps.length - 1;
+const REST = 0.18;
+function restingSteps(progress: number) {
+  const t = Math.min(LAST_STEP, Math.max(0, progress * LAST_STEP));
+  const i = Math.min(LAST_STEP - 1, Math.floor(t));
+  const m = Math.min(1, Math.max(0, (t - i - REST) / (1 - 2 * REST)));
+  return i + m * m * (3 - 2 * m);
+}
+
+function CarouselJourney() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const activeRef = useRef(0);
+  const [active, setActive] = useState(0);
+  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end end"] });
+  // Panels 2-4 are off to the side until they slide in; load them as the
+  // section approaches instead of the moment each one enters.
+  const near = useInView(sectionRef, { once: true, margin: "100% 0px" });
+  const chapter = useTransform(scrollYProgress, restingSteps);
+  // The track is four panels wide, so one panel is 25% of it.
+  const x = useTransform(chapter, value => `${-value * 25}%`);
+
+  useMotionValueEvent(chapter, "change", value => {
+    const next = Math.min(LAST_STEP, Math.max(0, Math.round(value)));
+    if (next !== activeRef.current) {
+      activeRef.current = next;
+      setActive(next);
+    }
+  });
+
   return (
-    <section className="journey-sequence journey-sequence-swipe" aria-labelledby="journey-title" data-journey-mode="swipe">
+    <section ref={sectionRef} className="journey-sequence journey-sequence-carousel" aria-labelledby="journey-title" data-journey-mode="carousel">
+      <div className="journey-carousel-stage">
+        <div className="journey-mobile-heading"><JourneyHeading /></div>
+        {/* LTR wrapper: in the RTL page a 400%-wide track would hang off the
+            right edge, putting every panel off screen to the left. */}
+        <div className="journey-carousel-viewport" dir="ltr">
+          <motion.div className="journey-carousel-track" style={{ x }}>
+            {journeySteps.map((step, i) => <CarouselPanel key={step.index} index={i} chapter={chapter} active={active === i} load={near} />)}
+          </motion.div>
+        </div>
+        <div className="journey-carousel-dots" aria-hidden>
+          {journeySteps.map((step, i) => <span key={step.index} data-active={active === i || undefined} />)}
+        </div>
+        <p className="sr-only" aria-live="polite">{journeySteps[active].title}</p>
+      </div>
+    </section>
+  );
+}
+
+function CarouselPanel({ index, chapter, active, load }: { index: number; chapter: MotionValue<number>; active: boolean; load: boolean }) {
+  const step = journeySteps[index];
+  const local = useTransform(chapter, value => value - index);
+  const opacity = useTransform(local, [-1, -0.5, 0, 0.5, 1], [0.2, 0.6, 1, 0.6, 0.2]);
+  const rotate = useTransform(local, [-1, 0, 1], [tilts[index] - 6, tilts[index], tilts[index] + 6]);
+  const scale = useTransform(local, [-1, 0, 1], [0.9, 1, 0.9]);
+  const textY = useTransform(local, [-1, 0, 1], [24, 0, -24]);
+  return (
+    <article className="journey-carousel-panel" dir="rtl" aria-hidden={!active}>
+      <motion.div className="journey-carousel-art" style={{ rotate, scale, opacity }} aria-hidden>
+        <Image src={`/images/journey/${artwork[index]}.webp`} alt="" width={900} height={900} sizes={CAROUSEL_ART_SIZES} loading={load ? "eager" : "lazy"} draggable={false} />
+      </motion.div>
+      <motion.div className="journey-carousel-copy" style={{ y: textY, opacity }}>
+        <h3>{step.title}</h3>
+        <p className="journey-description">{step.body}</p>
+      </motion.div>
+    </article>
+  );
+}
+
+function StaticJourney() {
+  return (
+    <section className="journey-sequence journey-sequence-swipe" aria-labelledby="journey-title" data-journey-mode="static">
       <div className="journey-mobile-heading"><JourneyHeading /></div>
-      <div className={`journey-swipe-rail${reduced ? " journey-static" : ""}`} dir="ltr" tabIndex={0} aria-label="مراحل همکاری">
+      <div className="journey-swipe-rail journey-static" aria-label="مراحل همکاری">
         {journeySteps.map((step, i) => (
           <article className="journey-swipe-panel" key={step.index} dir="rtl">
             <div className="journey-swipe-art" style={{ rotate: `${tilts[i]}deg` }} aria-hidden>
-              <Image src={`/images/journey/${artwork[i]}.webp`} alt="" width={900} height={900} sizes={SWIPE_ART_SIZES} draggable={false} />
+              <Image src={`/images/journey/${artwork[i]}.webp`} alt="" width={900} height={900} sizes={STATIC_ART_SIZES} draggable={false} />
             </div>
             <h3>{step.title}</h3>
             <p className="journey-description">{step.body}</p>
