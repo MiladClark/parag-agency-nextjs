@@ -1,5 +1,6 @@
+import Image, { getImageProps } from "next/image";
 import { blogPlaceholder, type BlogCoverFormat } from "../../lib/blogPlaceholder";
-import { responsiveImage } from "@/lib/responsiveImage";
+import { canOptimizeImage } from "../../lib/imageSource";
 
 type Props = {
   src?: string;
@@ -7,29 +8,53 @@ type Props = {
   alt?: string;
   format?: BlogCoverFormat;
   sizes?: string;
+  /** Above the fold: fetched immediately instead of lazily. */
   eager?: boolean;
+  /** The route's LCP image: preloaded from <head> at high priority. */
+  lcp?: boolean;
   className?: string;
 };
 
-/** Responsive category artwork fills empty covers without downloading oversized assets. */
-export function BlogCover({ src, category, alt = "", format = "card", sizes = "100vw", eager = false, className = "" }: Props) {
+/** Post cover, or the category artwork when a post has none. Fills its positioned parent. */
+export function BlogCover({ src, category, alt = "", format = "card", sizes = "100vw", eager = false, lcp = false, className = "" }: Props) {
   const image = src?.trim();
-  const fallback = blogPlaceholder(category, format === "hero" ? "card" : format);
-  const wide = blogPlaceholder(category, "hero");
+  const imgClass = `object-cover ${className}`.trim();
 
-  return (
-    <span className="absolute inset-0 block" data-blog-cover={image ? "original" : "placeholder"}>
-      <picture>
-        {!image && format === "hero" && <source media="(min-width: 640px)" srcSet={wide.srcSet} sizes={sizes} />}
-        {/* Pre-encoded crops deliberately use picture/srcset for art direction. */}
-        <img
-          {...(image ? responsiveImage(image, sizes) : { src: fallback.src, srcSet: fallback.srcSet, sizes })}
+  if (image || format !== "hero") {
+    const loadProps = lcp ? { preload: true, fetchPriority: "high" as const } : eager ? { loading: "eager" as const } : {};
+    return (
+      <span className="absolute inset-0 block" data-blog-cover={image ? "original" : "placeholder"}>
+        <Image
+          src={image || blogPlaceholder(category, format).src}
           alt={image ? alt : ""}
-          loading={eager ? "eager" : "lazy"}
-          fetchPriority={eager ? "high" : undefined}
-          decoding="async"
-          className={`h-full w-full object-cover ${className}`}
+          fill
+          sizes={sizes}
+          unoptimized={image ? !canOptimizeImage(image) : undefined}
+          className={imgClass}
+          {...loadProps}
         />
+      </span>
+    );
+  }
+
+  // Placeholder hero: the wide crop from 640px, the card crop below it (art
+  // direction). A viewport-dependent source cannot be preloaded, so the LCP
+  // case loads eagerly at high priority instead.
+  const shared = { alt: "", fill: true, sizes } as const;
+  const { props: { srcSet: wide } } = getImageProps({ ...shared, src: blogPlaceholder(category, "hero").src });
+  const { props } = getImageProps({
+    ...shared,
+    src: blogPlaceholder(category, "card").src,
+    className: imgClass,
+    ...(lcp || eager ? { loading: "eager" as const } : {}),
+    ...(lcp ? { fetchPriority: "high" as const } : {}),
+  });
+  return (
+    <span className="absolute inset-0 block" data-blog-cover="placeholder">
+      <picture>
+        <source media="(min-width: 640px)" srcSet={wide} sizes={sizes} />
+        {/* getImageProps() output: optimized like next/image, documented for art direction. */}
+        <img {...props} alt="" />
       </picture>
     </span>
   );

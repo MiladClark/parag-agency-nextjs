@@ -17,6 +17,9 @@ import { CURRENT_TENANT } from "./tenant";
 // hit the shared Payload CMS REST API and fall back to file data on failure so
 // the site never breaks when the CMS is down.
 const PAYLOAD_URL = process.env.PAYLOAD_URL || "http://localhost:3601";
+// Media URLs are rendered by browsers and matched against images.remotePatterns,
+// both of which use the public CMS origin; PAYLOAD_URL may be an internal one.
+const PUBLIC_PAYLOAD_URL = process.env.NEXT_PUBLIC_PAYLOAD_URL || PAYLOAD_URL;
 const DEFAULT_PER_PAGE = 9;
 
 /**
@@ -55,6 +58,8 @@ interface PayloadMedia {
   url?: string | null;
   alt?: string | null;
   updatedAt?: string | null;
+  width?: number | null;
+  height?: number | null;
 }
 interface PayloadCategory {
   slug: string;
@@ -181,7 +186,7 @@ function inlineNodes(nodes: LexicalNode[] | undefined): InlineNode[] {
 function mediaUrl(m: PayloadMedia | string | null | undefined): string | undefined {
   if (!m || typeof m === "string") return undefined;
   if (!m.url) return undefined;
-  const src = m.url.startsWith("http") ? m.url : `${PAYLOAD_URL}${m.url}`;
+  const src = m.url.startsWith("http") ? m.url : `${PUBLIC_PAYLOAD_URL}${m.url}`;
   if (!m.updatedAt) return src;
   // A replaced CMS file gets a new optimizer/cache key without evicting every
   // image. Revalidation of article data alone cannot expire Next's image cache.
@@ -229,7 +234,16 @@ export function lexicalToBlocks(root: LexicalNode | undefined): PostBlock[] {
       case "upload": {
         const media = (node.value ?? null) as PayloadMedia | null;
         const src = mediaUrl(media);
-        if (src) blocks.push({ type: "image", src, alt: media?.alt ?? "" });
+        if (src) {
+          blocks.push({
+            type: "image",
+            src,
+            alt: media?.alt ?? "",
+            // Intrinsic size lets next/image reserve the box before it loads.
+            width: media?.width ?? undefined,
+            height: media?.height ?? undefined,
+          });
+        }
         break;
       }
       default: {

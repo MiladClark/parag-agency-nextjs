@@ -6,7 +6,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 STANDALONE="$ROOT/.next/standalone"
 
 if [ ! -f "$STANDALONE/server.js" ]; then
-  echo "[finish-standalone] ERROR: $STANDALONE/server.js not found. Run npm run build first."
+  echo "[finish-standalone] ERROR: $STANDALONE/server.js not found. Run pnpm run build first."
   exit 1
 fi
 

@@ -114,6 +114,7 @@ export function Header() {
                 loading="eager"
                 decoding="async"
                 className="theme-light-only h-12 w-auto"
+                width={179}
                 height={48}
               />
               {/* Vector logo: raster optimization is unnecessary. */}
@@ -124,6 +125,7 @@ export function Header() {
                 loading="eager"
                 decoding="async"
                 className="theme-dark-only h-12 w-auto"
+                width={179}
                 height={48}
               />
             </span>

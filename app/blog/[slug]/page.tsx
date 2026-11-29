@@ -177,26 +177,25 @@ export default async function Page({ params }: { params: Params }) {
         </Container>
 
         {/* Cover sits inside the hero so the glow bleeds behind it. */}
+        {/* The cover is this route's LCP image: no reveal, so it shows as soon as it loads. */}
         <Container className="relative pb-12 sm:pb-16">
-          <Reveal>
-            <div className="group relative">
+          <div className="group relative">
+            <div
+              className="pointer-events-none absolute -inset-3 rounded-[2rem] bg-accent/10 opacity-0 blur-2xl transition-opacity duration-700 group-hover:opacity-100"
+              aria-hidden
+            />
+            <div
+              className={`relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-border shadow-[0_30px_80px_-32px_rgba(0,0,0,0.55)] ring-1 ring-white/5 sm:aspect-[21/9] sm:rounded-3xl ${
+                post.coverGradient ? `bg-gradient-to-br ${post.coverGradient}` : "bg-panel"
+              }`}
+            >
+              <BlogCover src={post.coverImage} category={post.category} alt={post.title} format="hero" lcp sizes="(min-width: 1152px) 1088px, (min-width: 640px) calc(100vw - 64px), calc(100vw - 40px)" className="transition-transform duration-700 ease-out group-hover:scale-[1.02]" />
               <div
-                className="pointer-events-none absolute -inset-3 rounded-[2rem] bg-accent/10 opacity-0 blur-2xl transition-opacity duration-700 group-hover:opacity-100"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent"
                 aria-hidden
               />
-              <div
-                className={`relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-border shadow-[0_30px_80px_-32px_rgba(0,0,0,0.55)] ring-1 ring-white/5 sm:aspect-[21/9] sm:rounded-3xl ${
-                  post.coverGradient ? `bg-gradient-to-br ${post.coverGradient}` : "bg-panel"
-                }`}
-              >
-                <BlogCover src={post.coverImage} category={post.category} alt={post.title} format="hero" eager sizes="(min-width: 1152px) 1088px, 100vw" className="transition-transform duration-700 ease-out group-hover:scale-[1.02]" />
-                <div
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent"
-                  aria-hidden
-                />
-              </div>
             </div>
-          </Reveal>
+          </div>
         </Container>
       </section>
 
@@ -229,29 +228,28 @@ export default async function Page({ params }: { params: Params }) {
               </Reveal>
             )}
 
-            <Reveal>
-              <div className="relative overflow-hidden rounded-3xl border border-border bg-panel p-6">
-                <div
-                  className="pointer-events-none absolute -left-16 -top-16 h-40 w-40 rounded-full bg-accent/10 blur-3xl"
-                  aria-hidden
-                />
-                <div className="relative flex items-start gap-4">
-                  <AuthorAvatar author={post.author} size="lg" />
-                  <div className="flex flex-col gap-1">
-                    <span className="text-[11px] font-medium uppercase tracking-wider text-text-muted">
-                      نویسنده
-                    </span>
-                    <span className="font-bold text-text">{post.author.name}</span>
-                    {post.author.role && (
-                      <span className="text-sm text-accent">{post.author.role}</span>
-                    )}
-                    {post.author.bio && (
-                      <p className="mt-1 text-sm leading-7 text-text-muted">{post.author.bio}</p>
-                    )}
-                  </div>
-                </div>
+            <div className="relative overflow-hidden rounded-3xl border border-border bg-panel p-6">
+              <div
+                className="pointer-events-none absolute -left-16 -top-16 h-40 w-40 rounded-full bg-accent/10 blur-3xl"
+                aria-hidden
+              />
+              <div className="relative flex items-start gap-4">
+                <AuthorAvatar author={post.author} size="lg" />
+                {/* Only the copy reveals; the avatar stays visible once loaded. */}
+                <Reveal className="flex flex-col gap-1">
+                  <span className="text-[11px] font-medium uppercase tracking-wider text-text-muted">
+                    نویسنده
+                  </span>
+                  <span className="font-bold text-text">{post.author.name}</span>
+                  {post.author.role && (
+                    <span className="text-sm text-accent">{post.author.role}</span>
+                  )}
+                  {post.author.bio && (
+                    <p className="mt-1 text-sm leading-7 text-text-muted">{post.author.bio}</p>
+                  )}
+                </Reveal>
               </div>
-            </Reveal>
+            </div>
 
             <PostRatingWidget postSlug={post.slug} initial={rating} />
             <PostComments postSlug={post.slug} initialRating={rating} />

@@ -1,7 +1,13 @@
 
-import { responsiveImage } from "@/lib/responsiveImage";
+import Image from "next/image";
+import { canOptimizeImage } from "@/lib/imageSource";
 import type { InlineNode, PostBlock } from "../../content/types";
 import { buildHeadingIds } from "../../lib/toc";
+
+// Article column of ArticleReadingLayout: Container (1088px max, 20/32px
+// gutters) minus the 17.5rem/19rem rail and its 2.5rem gap from lg.
+const ARTICLE_IMAGE_SIZES =
+  "(min-width: 1280px) 744px, (min-width: 1152px) 768px, (min-width: 1024px) calc(100vw - 384px), (min-width: 640px) calc(100vw - 64px), calc(100vw - 40px)";
 
 // Typed renderer for the structured post body. Each PostBlock maps to a styled
 // element.
@@ -129,14 +135,17 @@ function Block({
     case "image":
       return (
         <figure className="my-2 flex flex-col gap-3">
-          <div className="overflow-hidden rounded-2xl border border-border shadow-[0_20px_50px_-28px_rgba(0,0,0,0.5)]">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              {...responsiveImage(block.src, "(min-width: 1280px) 1200px, 100vw")}
+          <div className="overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_20px_50px_-28px_rgba(0,0,0,0.5)]">
+            <Image
+              src={block.src}
               alt={block.alt}
-              loading="lazy"
-              decoding="async"
-              className="w-full transition-transform duration-700 ease-out hover:scale-[1.015]"
+              // Payload supplies the intrinsic size; a block without one reserves
+              // 16:9 and settles on the real ratio once the file arrives.
+              width={block.width ?? 1600}
+              height={block.height ?? 900}
+              sizes={ARTICLE_IMAGE_SIZES}
+              unoptimized={!canOptimizeImage(block.src)}
+              className="h-auto w-full transition-transform duration-700 ease-out hover:scale-[1.015]"
             />
           </div>
           {block.caption && (

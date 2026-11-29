@@ -4,7 +4,6 @@ import { archiveCanonical, buildMetadata } from "@/lib/seo";
 import { decodeSlugParam } from "@/lib/slug";
 import { Hero } from "@/components/sections/Hero";
 import { Section } from "@/components/ui/Section";
-import { Reveal } from "@/components/Reveal";
 import { BlogCard } from "@/components/cards/BlogCard";
 import { Pagination } from "@/components/blog/Pagination";
 
@@ -63,9 +62,7 @@ export default async function Page({
           ) : (
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {posts.map((post, i) => (
-                <Reveal key={post.slug} delay={(i % 3) * 80}>
-                  <BlogCard post={post} />
-                </Reveal>
+                <BlogCard key={post.slug} post={post} lcp={i === 0} eager={i < 3} />
               ))}
             </div>
           )}

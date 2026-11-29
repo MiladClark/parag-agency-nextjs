@@ -91,10 +91,9 @@ export function SectionRenderer({
         <Section id={section.id}>
           <SectionHeading eyebrow={section.eyebrow} title={section.title} body={section.body} />
           <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {portfolio.slice(0, 3).map((p, i) => (
-              <Reveal key={p.slug} delay={i * 70}>
-                <PortfolioCard item={p} />
-              </Reveal>
+            {/* Image cards: no reveal, covers show as soon as they load. */}
+            {portfolio.slice(0, 3).map((p) => (
+              <PortfolioCard key={p.slug} item={p} />
             ))}
           </div>
           <div className="mt-12 flex justify-center">

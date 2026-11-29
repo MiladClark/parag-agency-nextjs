@@ -18,17 +18,17 @@ set +a
 
 if [ ! -d node_modules/next ]; then
   echo "[parag-agency] Installing dependencies..."
-  if [ -f package-lock.json ]; then
-    npm ci --include=dev
+  if [ -f pnpm-lock.yaml ]; then
+    pnpm install --frozen-lockfile
   else
-    npm install --include=dev
+    pnpm install
   fi
 fi
 
 if [ ! -f .next/standalone/server.js ]; then
   echo "[parag-agency] Build missing. Building production (standalone)..."
   export NODE_ENV=production
-  npm run build
+  pnpm run build
   bash scripts/finish-standalone.sh
 elif [ ! -d .next/standalone/.next/static ]; then
   echo "[parag-agency] Standalone static assets missing. Fixing..."

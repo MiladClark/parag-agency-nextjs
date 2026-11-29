@@ -31,7 +31,8 @@ export function CaseGallery({ images }: { images: PortfolioGalleryImage[] }) {
         <div className="mt-8 grid items-center gap-8 lg:grid-cols-[1.1fr_0.9fr]">
           <TiltCard className="rounded-[2rem]" max={9}>
             <div className="relative mx-auto aspect-[9/16] w-full max-w-[19rem] overflow-hidden rounded-[2rem] border border-border/80 bg-panel shadow-[0_28px_70px_-24px_rgba(0,0,0,0.75)]">
-              <AnimatePresence mode="wait">
+              {/* initial={false}: the first screen renders visible; switching screens still cross-fades. */}
+              <AnimatePresence mode="wait" initial={false}>
                 <motion.div
                   key={current.src}
                   initial={reduce ? false : { opacity: 0, scale: 0.98 }}
@@ -76,7 +77,7 @@ export function CaseGallery({ images }: { images: PortfolioGalleryImage[] }) {
                     role="option"
                     aria-selected={selected}
                     onClick={() => setActive(i)}
-                    className={`group relative aspect-[9/16] overflow-hidden rounded-2xl border transition-all ${
+                    className={`group relative aspect-[9/16] overflow-hidden rounded-2xl border bg-surface transition-all ${
                       selected
                         ? "border-accent shadow-[0_0_0_1px_color-mix(in_srgb,var(--accent)_50%,transparent)]"
                         : "border-border/70 opacity-75 hover:opacity-100"

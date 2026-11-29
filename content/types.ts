@@ -184,7 +184,7 @@ export type PostBlock =
   | { type: "paragraph"; text: string; rich?: InlineNode[] }
   | { type: "heading"; level: 2 | 3; text: string; rich?: InlineNode[] }
   | { type: "quote"; text: string; cite?: string; rich?: InlineNode[] }
-  | { type: "image"; src: string; alt: string; caption?: string }
+  | { type: "image"; src: string; alt: string; caption?: string; width?: number; height?: number }
   | { type: "list"; ordered?: boolean; items: string[]; richItems?: InlineNode[][] }
   | { type: "code"; lang?: string; code: string }
   | { type: "divider" };

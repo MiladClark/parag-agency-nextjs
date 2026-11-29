@@ -14,7 +14,6 @@ import { useLiteMotion } from "../../lib/useMediaQuery";
 import { BlogCover } from "../blog/BlogCover";
 
 export function LatestPosts({ posts }: { posts: BlogPost[] }) {
-  const lite = useLiteMotion();
   if (!posts.length) return null;
 
   const featured = posts.find((p) => p.featured) ?? posts[0];
@@ -35,35 +34,18 @@ export function LatestPosts({ posts }: { posts: BlogPost[] }) {
         </ButtonLink>
       </div>
 
+      {/* Cards carry cover images, so they render visible: no entrance reveal
+          that would hold a loaded cover at opacity 0 until hydration + scroll. */}
       <div className="grid gap-8 lg:grid-cols-12 lg:gap-10">
-        <motion.div
-          className="lg:col-span-7"
-          initial={{ opacity: 0, y: 40 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-12% 0px" }}
-          transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-        >
+        <div className="lg:col-span-7">
           <FeaturedInsight post={featured} />
-        </motion.div>
+        </div>
 
         <div className="flex flex-col gap-4 lg:col-span-5">
           {rest.map((post, i) => (
-            <motion.div
-              key={post.slug}
-              // The 28px entry offset overhangs the container gutter, which a
-              // phone can surface as a horizontal scroll before the card has
-              // revealed. Mobile fades in place instead.
-              initial={lite ? { opacity: 0 } : { opacity: 0, x: 28 }}
-              whileInView={lite ? { opacity: 1 } : { opacity: 1, x: 0 }}
-              viewport={{ once: true, margin: "-10% 0px" }}
-              transition={{
-                duration: 0.65,
-                delay: 0.12 + i * 0.1,
-                ease: [0.22, 1, 0.36, 1],
-              }}
-            >
+            <div key={post.slug}>
               <SideInsight post={post} index={i + 2} />
-            </motion.div>
+            </div>
           ))}
         </div>
       </div>
@@ -97,7 +79,8 @@ function FeaturedInsight({ post }: { post: BlogPost }) {
           }`}
         >
           <motion.div style={lite ? undefined : { y: mediaY }} className="absolute inset-[-12%]">
-            <BlogCover src={post.coverImage} category={post.category} alt={post.title} sizes="(min-width: 1024px) 660px, 100vw" className="transition-transform duration-700 ease-out group-hover:scale-105" />
+            {/* The parallax layer is 124% of the card (inset -12%): 7 of 12 columns from lg. */}
+            <BlogCover src={post.coverImage} category={post.category} alt={post.title} sizes="(min-width: 1152px) 766px, (min-width: 1024px) calc(72vw - 67px), (min-width: 640px) calc(124vw - 79px), calc(124vw - 50px)" className="transition-transform duration-700 ease-out group-hover:scale-105" />
           </motion.div>
           <div className="absolute inset-0 bg-gradient-to-t from-panel via-panel/20 to-transparent" aria-hidden />
           <span className="absolute start-5 top-5 rounded-full border border-white/10 bg-bg/65 px-3 py-1 text-xs font-medium text-text backdrop-blur-md">
@@ -161,7 +144,7 @@ function SideInsight({ post, index }: { post: BlogPost; index: number }) {
             post.coverGradient ? `bg-gradient-to-br ${post.coverGradient}` : "bg-surface"
           }`}
         >
-          <BlogCover src={post.coverImage} category={post.category} format="thumbnail" sizes="112px" className="transition-transform duration-500 group-hover:scale-110" />
+          <BlogCover src={post.coverImage} category={post.category} format="thumbnail" sizes="(min-width: 640px) 112px, 96px" className="transition-transform duration-500 group-hover:scale-110" />
           <span className="absolute inset-0 flex items-end justify-start p-2">
             <span className="rounded-md bg-bg/70 px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-accent backdrop-blur-sm">
               {toPersianDigits(String(index).padStart(2, "0"))}

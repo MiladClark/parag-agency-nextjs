@@ -3,7 +3,6 @@ import { getContentRepository } from "@/content/repository";
 import { archiveCanonical, buildMetadata, NOINDEX, SITE_URL } from "@/lib/seo";
 import { Hero } from "@/components/sections/Hero";
 import { Section } from "@/components/ui/Section";
-import { Reveal } from "@/components/Reveal";
 import { BlogCard } from "@/components/cards/BlogCard";
 import { FeaturedPost } from "@/components/blog/FeaturedPost";
 import { CategoryChips } from "@/components/blog/CategoryChips";
@@ -77,11 +76,7 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
             </p>
           )}
 
-          {featured && (
-            <Reveal>
-              <FeaturedPost post={featured} />
-            </Reveal>
-          )}
+          {featured && <FeaturedPost post={featured} />}
 
           <CategoryChips categories={categories} />
 
@@ -89,10 +84,9 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
             <p className="py-16 text-center text-text-muted">مقاله‌ای یافت نشد.</p>
           ) : (
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {/* Without a featured post the first row is above the fold. */}
               {grid.map((post, i) => (
-                <Reveal key={post.slug} delay={(i % 3) * 80}>
-                  <BlogCard post={post} />
-                </Reveal>
+                <BlogCard key={post.slug} post={post} lcp={!featured && i === 0} eager={!featured && i < 3} />
               ))}
             </div>
           )}

@@ -7,6 +7,7 @@ import { SectionLabel } from "../ui/Section";
 import { ButtonLink } from "../ui/Button";
 import { ArrowLeft } from "lucide-react";
 import { PortfolioVectorField } from "./PortfolioVectorField";
+import { canOptimizeImage } from "../../lib/imageSource";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -21,6 +22,8 @@ export function PortfolioStageHero({
 }) {
   const reduce = useReducedMotion();
   const floating = pickFloating(items);
+  // The first cover with a real image is the route's LCP image.
+  const lcpIndex = floating.findIndex((item) => item.coverImage);
 
   return (
     <section className="relative overflow-hidden pt-28 pb-12 sm:pt-32 sm:pb-16">
@@ -76,7 +79,7 @@ export function PortfolioStageHero({
         {/* CSS 3D floating cover cluster */}
         <div className="relative mx-auto h-[22rem] w-full max-w-md sm:h-[26rem]" style={{ perspective: 1400 }}>
           {floating.map((item, i) => (
-            <FloatingCover key={item.slug} item={item} index={i} reduce={!!reduce} />
+            <FloatingCover key={item.slug} item={item} index={i} reduce={!!reduce} lcp={i === lcpIndex} />
           ))}
           <div
             className="pointer-events-none absolute inset-x-10 bottom-6 h-16 rounded-full bg-accent/20 blur-3xl"
@@ -100,10 +103,12 @@ function FloatingCover({
   item,
   index,
   reduce,
+  lcp,
 }: {
   item: PortfolioItem;
   index: number;
   reduce: boolean;
+  lcp: boolean;
 }) {
   const poses = [
     { x: "12%", y: "8%", rot: -14, z: 80, scale: 1.02 },
@@ -112,14 +117,15 @@ function FloatingCover({
   ][index] ?? { x: "30%", y: "20%", rot: 0, z: 40, scale: 1 };
 
   return (
+    // Covers are images: they render in their resting pose (no fade/fly-in),
+    // so a loaded cover is visible at once. Only the idle float animates.
     <motion.a
       href={`/portfolio/${item.slug}`}
-      initial={reduce ? false : { opacity: 0, y: 40, rotateY: poses.rot - 10, scale: poses.scale * 0.92 }}
+      initial={reduce ? false : { y: 0, rotateY: poses.rot, scale: poses.scale }}
       animate={
         reduce
           ? { opacity: 1, y: 0, rotateY: poses.rot, scale: poses.scale }
           : {
-              opacity: 1,
               y: [0, -12, 0],
               rotateY: poses.rot,
               scale: poses.scale,
@@ -129,7 +135,7 @@ function FloatingCover({
         reduce
           ? { duration: 0.5, delay: index * 0.08 }
           : {
-              opacity: { duration: 0.6, delay: 0.15 + index * 0.1, ease: EASE },
+              // Kept for the hover response; at mount these already equal `initial`.
               scale: { duration: 0.6, delay: 0.15 + index * 0.1, ease: EASE },
               rotateY: { duration: 0.7, delay: 0.15 + index * 0.1, ease: EASE },
               y: { duration: 5 + index, repeat: Infinity, ease: "easeInOut", delay: 0.8 },
@@ -150,9 +156,9 @@ function FloatingCover({
           src={item.coverImage}
           alt=""
           fill
-          sizes="200px"
-          loading="eager"
-          fetchPriority={index === 0 ? "high" : "auto"}
+          unoptimized={!canOptimizeImage(item.coverImage)}
+          sizes="(min-width: 640px) 188px, 42vw"
+          {...(lcp ? { preload: true, fetchPriority: "high" as const } : { loading: "eager" as const })}
           className="object-cover"
         />
       )}

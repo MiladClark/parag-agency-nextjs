@@ -16,7 +16,8 @@ export function FeaturedPost({ post }: { post: BlogPost }) {
       className="group grid overflow-hidden rounded-3xl border border-border bg-panel shadow-depth transition-colors hover:border-accent/40 lg:grid-cols-2"
     >
       <div className={`relative min-h-64 overflow-hidden ${post.coverGradient ? `bg-gradient-to-br ${post.coverGradient}` : "bg-surface"}`}>
-        <BlogCover src={post.coverImage} category={post.category} alt={post.title} eager sizes="(min-width: 1024px) 560px, 100vw" />
+        {/* First thing under the archive hero: the route's LCP image. */}
+        <BlogCover src={post.coverImage} category={post.category} alt={post.title} lcp sizes="(min-width: 1152px) 544px, (min-width: 1024px) calc(50vw - 32px), (min-width: 640px) calc(100vw - 64px), calc(100vw - 40px)" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" aria-hidden />
         <span className="absolute start-5 top-5 rounded-full bg-bg/70 px-3 py-1 text-xs font-medium text-text backdrop-blur-sm">
           {categoryTitleOf(post.category)}

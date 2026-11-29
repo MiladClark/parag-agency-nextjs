@@ -8,6 +8,7 @@ import type { PortfolioItem } from "../../content/types";
 import { TiltCard } from "../ui/TiltCard";
 import { SectionIntro } from "../ui/SectionIntro";
 import { PortfolioCategoryFilter } from "./PortfolioCategoryFilter";
+import { canOptimizeImage } from "../../lib/imageSource";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -47,7 +48,9 @@ export function PortfolioShowcase({ items }: { items: PortfolioItem[] }) {
           />
         </div>
 
-        <AnimatePresence mode="popLayout">
+        {/* initial={false}: cards present at load render visible (their covers
+            must not wait for hydration); filter changes still animate. */}
+        <AnimatePresence mode="popLayout" initial={false}>
           {featured && (
             <motion.div
               key={`featured-${featured.slug}-${active ?? "all"}`}
@@ -64,7 +67,7 @@ export function PortfolioShowcase({ items }: { items: PortfolioItem[] }) {
         </AnimatePresence>
 
         <motion.div layout className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <AnimatePresence mode="popLayout">
+          <AnimatePresence mode="popLayout" initial={false}>
             {rest.map((item, i) => (
               <motion.div
                 key={item.slug}
@@ -75,7 +78,7 @@ export function PortfolioShowcase({ items }: { items: PortfolioItem[] }) {
                 transition={{ duration: 0.4, delay: Math.min(i, 6) * 0.04, ease: EASE }}
                 className={i === 0 ? "sm:col-span-2 lg:col-span-1 lg:row-span-1" : ""}
               >
-                <SpotlightCard item={item} />
+                <SpotlightCard item={item} wide={i === 0} />
               </motion.div>
             ))}
           </AnimatePresence>
@@ -102,8 +105,8 @@ function FeaturedCard({ item, reduce }: { item: PortfolioItem; reduce: boolean }
               src={item.coverImage}
               alt=""
               fill
-              loading="lazy"
-              sizes="(max-width: 1024px) 100vw, 60vw"
+              unoptimized={!canOptimizeImage(item.coverImage)}
+              sizes="(min-width: 1192px) 662px, (min-width: 1024px) 56vw, 100vw"
               className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
             />
           )}
@@ -143,7 +146,7 @@ function FeaturedCard({ item, reduce }: { item: PortfolioItem; reduce: boolean }
   );
 }
 
-function SpotlightCard({ item }: { item: PortfolioItem }) {
+function SpotlightCard({ item, wide = false }: { item: PortfolioItem; wide?: boolean }) {
   const mx = useMotionValue(50);
   const my = useMotionValue(50);
   const spot = useMotionTemplate`radial-gradient(420px circle at ${mx}% ${my}%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 55%)`;
@@ -170,7 +173,9 @@ function SpotlightCard({ item }: { item: PortfolioItem }) {
               src={item.coverImage}
               alt=""
               fill
-              sizes="(max-width: 768px) 100vw, 33vw"
+              unoptimized={!canOptimizeImage(item.coverImage)}
+              // 3 columns from lg, 2 from sm (the first card spans both there).
+              sizes={`(min-width: 1192px) 373px, (min-width: 1024px) 31vw, ${wide ? "100vw" : "(min-width: 640px) 50vw, 100vw"}`}
               className="object-cover transition-transform duration-700 group-hover:scale-[1.05]"
             />
           ) : (

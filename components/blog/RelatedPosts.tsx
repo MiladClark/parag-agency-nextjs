@@ -22,10 +22,8 @@ export function RelatedPosts({ posts }: { posts: BlogPost[] }) {
         </div>
       </Reveal>
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {posts.map((post, i) => (
-          <Reveal key={post.slug} delay={(i % 3) * 80}>
-            <BlogCard post={post} />
-          </Reveal>
+        {posts.map((post) => (
+          <BlogCard key={post.slug} post={post} />
         ))}
       </div>
     </div>

@@ -117,7 +117,9 @@ export function BusinessPartners() {
               tabIndex={mobile && !staticDeck && !isFront ? -1 : 0}
               onClick={event => { if (swiped.current) { event.preventDefault(); swiped.current = false; } }}
               initial={false}
-              animate={staticDeck ? { x: 0, y: 0, rotate: 0, scale: 1, opacity: 1 } : entered || reduced ? { ...target, opacity: 1 } : { x: 0, y: 28, rotate: 0, scale: .9, opacity: 0 }}
+              // Before the deck enters view the cards wait stacked, not hidden:
+              // the brand logos inside must be visible as soon as they load.
+              animate={staticDeck ? { x: 0, y: 0, rotate: 0, scale: 1, opacity: 1 } : entered || reduced ? { ...target, opacity: 1 } : { x: 0, y: 28, rotate: 0, scale: .9, opacity: 1 }}
               transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 175, damping: 22, mass: 0.9 }}
               style={{ width: cardWidth, "--partner-card-width": `${cardWidth}px`, "--partner-mark": `url("${partner.darkLogo}")` } as CSSProperties}>
               <div className="pn-partner-card-top"><span dir="ltr">{new URL(partner.href).hostname}</span><span className="pn-partner-card-arrow" aria-hidden><ArrowUpLeft size={19}/></span></div>

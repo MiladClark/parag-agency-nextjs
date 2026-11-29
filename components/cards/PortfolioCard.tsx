@@ -1,5 +1,6 @@
 import Image from "next/image";
 import type { PortfolioItem } from "../../content/types";
+import { canOptimizeImage } from "../../lib/imageSource";
 
 export function PortfolioCard({ item, depth = false }: { item: PortfolioItem; depth?: boolean }) {
   const z = (px: number) => (depth ? { transform: `translateZ(${px}px)` } : undefined);
@@ -23,7 +24,8 @@ export function PortfolioCard({ item, depth = false }: { item: PortfolioItem; de
             src={item.coverImage}
             alt=""
             fill
-            sizes="(max-width: 768px) 100vw, 33vw"
+            unoptimized={!canOptimizeImage(item.coverImage)}
+            sizes="(min-width: 1152px) 347px, (min-width: 1024px) calc(33.3vw - 37px), (min-width: 640px) calc(50vw - 44px), calc(100vw - 40px)"
             className="object-cover transition-transform duration-700 group-hover:scale-[1.05]"
           />
         ) : (

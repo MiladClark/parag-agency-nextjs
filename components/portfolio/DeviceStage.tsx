@@ -92,8 +92,6 @@ export function DeviceStage({
             insetInlineStart: "4%",
             transform: "translateZ(20px) rotateY(18deg) scale(0.92)",
           }}
-          delay={0.05}
-          reduce={!!reduce}
         />
         <PhoneFrame
           src={heroImage}
@@ -102,8 +100,6 @@ export function DeviceStage({
             left: "50%",
             transform: "translateX(-50%) translateZ(90px)",
           }}
-          delay={0.12}
-          reduce={!!reduce}
           primary
         />
         <PhoneFrame
@@ -113,8 +109,6 @@ export function DeviceStage({
             insetInlineEnd: "4%",
             transform: "translateZ(30px) rotateY(-18deg) scale(0.92)",
           }}
-          delay={0.18}
-          reduce={!!reduce}
         />
       </motion.div>
 
@@ -130,22 +124,20 @@ function PhoneFrame({
   src,
   className,
   style,
-  delay,
-  reduce,
   primary,
 }: {
   src: string;
   className?: string;
   style?: React.CSSProperties;
-  delay: number;
-  reduce: boolean;
   primary?: boolean;
 }) {
   return (
+    // Rendered in its resting state (no rise/fade): the screens are the hero
+    // images and must show as soon as they load. `animate` still owns the
+    // transform, exactly as it did once the old entrance had finished.
     <motion.div
-      initial={reduce ? false : { opacity: 0, y: 28 }}
+      initial={false}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.65, delay, ease: [0.16, 1, 0.3, 1] }}
       className={`overflow-hidden rounded-[1.35rem] border border-white/10 bg-black shadow-[0_24px_50px_-18px_rgba(0,0,0,0.85)] ${
         primary ? "ring-1 ring-accent/40" : ""
       } ${className ?? ""}`}
@@ -156,9 +148,11 @@ function PhoneFrame({
           src={src}
           alt=""
           fill
-          sizes="180px"
-          loading="eager"
-          fetchPriority={primary ? "high" : "auto"}
+          // 36% / 28% of the max-w-lg stage.
+          sizes={primary ? "(min-width: 576px) 185px, 36vw" : "(min-width: 576px) 144px, 28vw"}
+          // The centre screen is the route's LCP image; the side ones are
+          // above the fold too.
+          {...(primary ? { preload: true, fetchPriority: "high" as const } : { loading: "eager" as const })}
           className="object-cover object-top"
         />
         <div className="absolute inset-x-[28%] top-1.5 h-1 rounded-full bg-white/15" aria-hidden />

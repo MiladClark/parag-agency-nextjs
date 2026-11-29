@@ -31,7 +31,7 @@ set +a
 PORT="${PORT:-3602}"
 
 command -v git >/dev/null 2>&1 || die "git is required"
-command -v npm >/dev/null 2>&1 || die "npm is required"
+command -v pnpm >/dev/null 2>&1 || die "pnpm is required (corepack enable)"
 command -v node >/dev/null 2>&1 || die "node is required"
 
 NODE_MAJOR="$(node -p "process.versions.node.split('.')[0]")"
@@ -63,15 +63,15 @@ fi
 log "Installing dependencies (including build tools)..."
 # .env sets NODE_ENV=production; without --include=dev, npm skips
 # @tailwindcss/postcss, typescript, etc. and `next build` fails.
-if [ -f package-lock.json ]; then
-  npm ci --include=dev
+if [ -f pnpm-lock.yaml ]; then
+  pnpm install --frozen-lockfile
 else
-  npm install --include=dev
+  pnpm install
 fi
 
 log "Building production (standalone)..."
 export NODE_ENV=production
-npm run build
+pnpm run build
 
 log "Copying standalone static assets..."
 bash scripts/finish-standalone.sh

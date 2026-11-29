@@ -56,24 +56,23 @@ export function TiltCard({
   // rounded cards render with sharp corners on phones but not on desktop.
   // Dropping it here restores the clip. At rest the tilt is 0deg, so desktop
   // sees no visual change when it upgrades after hydration.
-  if (skipTilt) {
-    return <div className={`group ${className}`}>{children}</div>;
-  }
-
+  // Both modes render the same two elements and only their props differ, so
+  // that upgrade never remounts the children: a remounted card image would be
+  // re-created and re-decoded, flashing empty right after hydration.
   return (
     <div
       ref={ref}
-      onPointerMove={onMove}
-      onPointerLeave={onLeave}
+      onPointerMove={skipTilt ? undefined : onMove}
+      onPointerLeave={skipTilt ? undefined : onLeave}
       className={`group ${className}`}
-      style={{ perspective: 1100 }}
+      style={skipTilt ? undefined : { perspective: 1100 }}
     >
       <motion.div
-        style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
+        style={skipTilt ? undefined : { rotateX, rotateY, transformStyle: "preserve-3d" }}
         className="relative h-full rounded-[inherit]"
       >
         {children}
-        {glare && (
+        {glare && !skipTilt && (
           <motion.div
             style={{ background: glareBg }}
             className="pointer-events-none absolute inset-0 z-20 rounded-[inherit] opacity-0 transition-opacity duration-300 group-hover:opacity-100"

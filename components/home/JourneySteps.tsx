@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { motion, useMotionValueEvent, useScroll, useTransform, type MotionValue } from "motion/react";
+import { motion, useInView, useMotionValueEvent, useScroll, useTransform, type MotionValue } from "motion/react";
 import { journeySteps } from "../../content/data/home";
 import { DESKTOP_QUERY, useMediaQuery } from "../../lib/useMediaQuery";
 import { buildJourneyGeometry, JOURNEY_ENTRY_X, JOURNEY_EXIT_X } from "../../lib/journeyGeometry";
@@ -10,6 +10,11 @@ import "./journey-steps.css";
 
 const artwork = ["discovery", "strategy", "creativity", "growth"];
 const tilts = [-8, 7, -6, 5];
+// Photographic renders: default quality 75 (q90 cost ~35% more bytes for no
+// visible gain). Square art drawn with object-fit: contain, so the rendered
+// width is the smaller of its column and its height.
+const PINNED_ART_SIZES = "(min-width: 1280px) 600px, 48vw"; // min(65svh, 600px) tall, 1.1fr column
+const SWIPE_ART_SIZES = "(min-width: 728px) 400px, (min-width: 419px) 55vw, 230px"; // clamp(230px, 55vw, 400px) tall
 
 function JourneyHeading() {
   return <h2 id="journey-title" className="journey-heading">چطور برند شما را <span className="text-gradient">رشد می‌دهیم</span></h2>;
@@ -30,6 +35,10 @@ function PinnedJourney() {
   const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end end"] });
   const { scrollYProgress: entryDrawn } = useScroll({ target: sectionRef, offset: ["start center", "start start"] });
   const { scrollYProgress: exitDrawn } = useScroll({ target: sectionRef, offset: ["end end", "end center"] });
+  // Panels 2-4 sit beside the sticky stage, clipped by its overflow, so native
+  // lazy loading would only start each one as it slides in. Load all four
+  // once the section is within a viewport of the screen instead.
+  const near = useInView(sectionRef, { once: true, margin: "100% 0px" });
   // Direct scroll mapping: no chapter holds, easing plateaus, or snapping.
   const chapter = scrollYProgress;
   const x = useTransform(chapter, value => -value * size.w * 3);
@@ -65,7 +74,7 @@ function PinnedJourney() {
             <motion.path d={middle} stroke="var(--accent)" strokeWidth="1" strokeOpacity="0.4" strokeLinecap="round" style={{ pathLength: chapter }} />
             <motion.path d={exit} stroke="var(--accent)" strokeWidth="1" strokeOpacity="0.4" strokeLinecap="round" style={{ pathLength: exitDrawn }} />
           </svg>
-          {journeySteps.map((step, i) => <JourneyPanel key={step.index} index={i} progress={chapter} active={active === i} />)}
+          {journeySteps.map((step, i) => <JourneyPanel key={step.index} index={i} progress={chapter} active={active === i} load={near} />)}
         </motion.div>
         <p className="sr-only" aria-live="polite">{journeySteps[active].title}</p>
       </div>
@@ -73,7 +82,7 @@ function PinnedJourney() {
   );
 }
 
-function JourneyPanel({ index, progress, active }: { index: number; progress: MotionValue<number>; active: boolean }) {
+function JourneyPanel({ index, progress, active, load }: { index: number; progress: MotionValue<number>; active: boolean; load: boolean }) {
   const step = journeySteps[index];
   const local = useTransform(progress, value => value * 3 - index);
   const opacity = useTransform(local, [-0.85, -0.4, 0, 0.4, 0.85], [0.1, 0.65, 1, 0.65, 0.1]);
@@ -91,7 +100,7 @@ function JourneyPanel({ index, progress, active }: { index: number; progress: Mo
         <p className="journey-description">{step.body}</p>
       </motion.div>
       <motion.div className="journey-art" style={{ x: artX, y: artY, rotateY, rotateZ, scale, opacity }} aria-hidden>
-        <Image src={`/images/journey/${artwork[index]}.webp`} alt="" width={900} height={900} sizes="(min-width: 1280px) 615px, 48vw" quality={90} draggable={false} />
+        <Image src={`/images/journey/${artwork[index]}.webp`} alt="" width={900} height={900} sizes={PINNED_ART_SIZES} loading={load ? "eager" : "lazy"} draggable={false} />
       </motion.div>
     </article>
   );
@@ -105,7 +114,7 @@ function SwipeJourney({ reduced }: { reduced: boolean }) {
         {journeySteps.map((step, i) => (
           <article className="journey-swipe-panel" key={step.index} dir="rtl">
             <div className="journey-swipe-art" style={{ rotate: `${tilts[i]}deg` }} aria-hidden>
-              <Image src={`/images/journey/${artwork[i]}.webp`} alt="" width={900} height={900} sizes="(min-width: 768px) 60vw, 85vw" quality={90} draggable={false} />
+              <Image src={`/images/journey/${artwork[i]}.webp`} alt="" width={900} height={900} sizes={SWIPE_ART_SIZES} draggable={false} />
             </div>
             <h3>{step.title}</h3>
             <p className="journey-description">{step.body}</p>

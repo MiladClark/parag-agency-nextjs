@@ -2,6 +2,8 @@
 
 import { useHydrated } from "@/lib/useHydrated";
 import { useStoredString } from "@/lib/useStoredString";
+import { flipTo } from "@/lib/pageFlip";
+import { useRouter } from "next/navigation";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -64,6 +66,7 @@ function pushRecent(q: string) {
 export function SearchPalette({ open, onClose }: { open: boolean; onClose: () => void }) {
   const reduce = useReducedMotion();
   const mounted = useHydrated();
+  const router = useRouter();
   const [query, setQuery] = useState("");
   const [hits, setHits] = useState<Hit[]>([]);
   const [loading, setLoading] = useState(false);
@@ -132,9 +135,17 @@ export function SearchPalette({ open, onClose }: { open: boolean; onClose: () =>
       const q = query.trim();
       if (q.length >= 2) pushRecent(q);
       onClose();
-      window.location.assign(href);
+      // Same-site results turn the page like every link (lib/pageFlip.ts);
+      // anything else is a plain navigation.
+      const url = new URL(href, window.location.href);
+      if (url.origin === window.location.origin) {
+        const path = url.pathname + url.search + url.hash;
+        flipTo(path, () => router.push(path));
+      } else {
+        window.location.assign(href);
+      }
     },
-    [query, onClose],
+    [query, onClose, router],
   );
 
   const showingQuick = query.trim().length < 2;

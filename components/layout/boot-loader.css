@@ -1,0 +1,113 @@
+/* ─── First-load screen (components/layout/BootLoader.tsx) ──────────────────────────
+   Per-site colours: set these on :root and the dark-theme selector of the site.
+     --boot-bg      page background of the current theme (exactly the site's bg)
+     --boot-accent  brand colour of the sweeping hairline
+     --boot-track   faint track under the hairline (~10% of the text colour)
+     --boot-mark-w  logo width (mark ≈ 56px, wordmark ≈ 148px)
+   Easing matches the page flip: cubic-bezier(0.32, 0.72, 0, 1). */
+
+#boot-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  background: var(--boot-bg);
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 560ms cubic-bezier(0.32, 0.72, 0, 1) 90ms,
+    visibility 0s linear 650ms;
+}
+
+html[data-boot="done"] #boot-loader {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.boot-mark {
+  width: var(--boot-mark-w, 56px);
+  line-height: 0;
+  animation: boot-in 760ms cubic-bezier(0.32, 0.72, 0, 1) both;
+  transition:
+    transform 480ms cubic-bezier(0.32, 0.72, 0, 1),
+    opacity 360ms ease;
+}
+
+.boot-mark svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+html[data-boot="done"] .boot-mark {
+  transform: scale(0.96);
+  opacity: 0;
+}
+
+.boot-line {
+  position: relative;
+  width: 72px;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--boot-track);
+  opacity: 0;
+  animation: boot-fade 420ms ease 280ms forwards;
+}
+
+.boot-line > span {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 40%;
+  border-radius: inherit;
+  background: var(--boot-accent);
+  /* right to left, reading direction of the site */
+  animation: boot-sweep 1150ms cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+@keyframes boot-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+
+@keyframes boot-fade {
+  to {
+    opacity: 1;
+  }
+}
+
+/* inset-inline-start is the right edge in RTL: start there and leave left */
+@keyframes boot-sweep {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(-250%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .boot-mark {
+    animation: boot-fade 200ms ease both;
+    opacity: 0;
+  }
+  .boot-line > span {
+    animation: none;
+    width: 100%;
+    opacity: 0.5;
+  }
+}

@@ -10,6 +10,19 @@ export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://parag.agen
 export const SITE_NAME = "آژانس پاراگ";
 export const LOCALE = "fa_IR";
 
+/**
+ * Link-preview image (1200×630) for social networks and messengers, used by
+ * every page that has no image of its own. JPEG, not WebP: WhatsApp and
+ * LinkedIn previews do not reliably render WebP.
+ */
+export const DEFAULT_OG_IMAGE = {
+  url: "/og-image.jpg",
+  width: 1200,
+  height: 630,
+  type: "image/jpeg",
+  alt: "آژانس پاراگ — برندینگ، سئو و دیجیتال مارکتینگ",
+};
+
 /** Article-only Open Graph fields; ignored unless `seo.ogType === "article"`. */
 export type ArticleMeta = {
   publishedTime?: string;
@@ -78,7 +91,7 @@ export function buildVerification(settings: {
 export async function buildMetadata(seo: SeoMeta, article?: ArticleMeta): Promise<Metadata> {
   const settings = await getSiteSettings();
   const keywords = mergeKeywords(seo.keywords, settings.seo.primaryKeyword);
-  const images = seo.ogImage ? [seo.ogImage] : undefined;
+  const images = [seo.ogImage ? { url: seo.ogImage } : DEFAULT_OG_IMAGE];
 
   const shared = {
     title: seo.title,
@@ -107,7 +120,7 @@ export async function buildMetadata(seo: SeoMeta, article?: ArticleMeta): Promis
           }
         : { ...shared, type: "website" },
     twitter: {
-      card: seo.ogImage ? "summary_large_image" : "summary",
+      card: "summary_large_image",
       title: seo.title,
       description: seo.description,
       images,
