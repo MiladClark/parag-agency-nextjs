@@ -1,5 +1,5 @@
 import type { BlogPost } from "../../content/types";
-import { categoryTitleOf } from "../../content/data/blog";
+import { postCategoryTitle } from "../../content/data/blog";
 import { estimateReadingMinutes } from "../../lib/format";
 import { Eyebrow } from "../ui/Section";
 import { PostMeta } from "./PostMeta";
@@ -20,7 +20,7 @@ export function FeaturedPost({ post }: { post: BlogPost }) {
         <BlogCover src={post.coverImage} category={post.category} alt={post.title} lcp sizes="(min-width: 1152px) 544px, (min-width: 1024px) calc(50vw - 32px), (min-width: 640px) calc(100vw - 64px), calc(100vw - 40px)" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" aria-hidden />
         <span className="absolute start-5 top-5 rounded-full bg-bg/70 px-3 py-1 text-xs font-medium text-text backdrop-blur-sm">
-          {categoryTitleOf(post.category)}
+          {postCategoryTitle(post)}
         </span>
       </div>
 

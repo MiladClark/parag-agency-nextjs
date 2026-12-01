@@ -13,7 +13,6 @@ import { PortfolioParallax } from "@/components/home/PortfolioParallax";
 import { BusinessPartners } from "@/components/home/BusinessPartners";
 import { LatestPosts } from "@/components/home/LatestPosts";
 import { FinalCta } from "@/components/home/FinalCta";
-import { fileRepository } from "@/content/fileRepository";
 
 export async function generateMetadata(): Promise<Metadata> {
   const repo = getContentRepository();
@@ -30,17 +29,9 @@ export default async function Page() {
     repo.listPosts({ page: 1, perPage: 4 }),
   ]);
 
-  // Homepage needs four posts (one featured + three sidebar). When the CMS has
-  // fewer, top up from bundled file content so the layout never collapses.
-  const filePosts = (await fileRepository.listPosts({ page: 1, perPage: 4 })).posts;
-  const cmsSlugs = new Set(blog.posts.map((p) => p.slug));
-  const latestPosts =
-    blog.posts.length >= 4
-      ? blog.posts.slice(0, 4)
-      : [
-          ...blog.posts,
-          ...filePosts.filter((p) => !cmsSlugs.has(p.slug)),
-        ].slice(0, 4);
+  // The newest published posts from the CMS (one featured + up to three more);
+  // LatestPosts leaves the section out when there are none.
+  const latestPosts = blog.posts.slice(0, 4);
 
   return (
     <>

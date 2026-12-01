@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { motion, useScroll, useTransform } from "motion/react";
 import type { BlogPost } from "../../content/types";
-import { categoryTitleOf } from "../../content/data/blog";
+import { postCategoryTitle } from "../../content/data/blog";
 import { formatJalaliDate, estimateReadingMinutes, toPersianDigits } from "../../lib/format";
 import { Section } from "../ui/Section";
 import { SectionIntro } from "../ui/SectionIntro";
@@ -84,7 +84,7 @@ function FeaturedInsight({ post }: { post: BlogPost }) {
           </motion.div>
           <div className="absolute inset-0 bg-gradient-to-t from-panel via-panel/20 to-transparent" aria-hidden />
           <span className="absolute start-5 top-5 rounded-full border border-white/10 bg-bg/65 px-3 py-1 text-xs font-medium text-text backdrop-blur-md">
-            {categoryTitleOf(post.category)}
+            {postCategoryTitle(post)}
           </span>
         </div>
 
@@ -153,7 +153,7 @@ function SideInsight({ post, index }: { post: BlogPost; index: number }) {
         </div>
 
         <div className="flex min-w-0 flex-1 flex-col justify-center gap-2">
-          <span className="text-[11px] font-medium text-accent">{categoryTitleOf(post.category)}</span>
+          <span className="text-[11px] font-medium text-accent">{postCategoryTitle(post)}</span>
           <h3 className="line-clamp-2 text-base font-bold leading-7 text-text transition-colors duration-300 group-hover:text-accent sm:text-lg sm:leading-8">
             {post.title}
           </h3>

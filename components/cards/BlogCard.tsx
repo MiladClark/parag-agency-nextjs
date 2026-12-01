@@ -1,5 +1,5 @@
 import type { BlogPost } from "../../content/types";
-import { categoryTitleOf } from "../../content/data/blog";
+import { postCategoryTitle } from "../../content/data/blog";
 import { formatJalaliDate, estimateReadingMinutes, toPersianDigits } from "../../lib/format";
 import { Clock } from "lucide-react";
 import { BlogCover } from "../blog/BlogCover";
@@ -20,7 +20,7 @@ export function BlogCard({ post, eager = false, lcp = false }: { post: BlogPost;
           <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" aria-hidden />
           <div className="absolute inset-0 flex items-start p-5">
             <span className="rounded-full bg-bg/70 px-3 py-1 text-xs font-medium text-text backdrop-blur-sm">
-              {categoryTitleOf(post.category)}
+              {postCategoryTitle(post)}
             </span>
           </div>
         </div>

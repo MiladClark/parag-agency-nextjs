@@ -6,7 +6,7 @@ import { Star } from "lucide-react";
 import { getContentRepository } from "@/content/repository";
 import { buildMetadata, SITE_NAME, SITE_URL } from "@/lib/seo";
 import { decodeSlugParam } from "@/lib/slug";
-import { categoryTitleOf } from "@/content/data/blog";
+import { postCategoryTitle } from "@/content/data/blog";
 import { estimateReadingMinutes, toPersianDigits } from "@/lib/format";
 import { extractToc } from "@/lib/toc";
 import { fetchRatingSummary, formatRatingAverage } from "@/lib/ratings";
@@ -46,7 +46,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
       publishedTime: post.publishedAt,
       modifiedTime: post.updatedAt ?? post.publishedAt,
       authors: [post.author.name],
-      section: categoryTitleOf(post.category),
+      section: postCategoryTitle(post),
       tags: post.tags,
     },
   );
@@ -64,7 +64,7 @@ export default async function Page({ params }: { params: Params }) {
   const toc = extractToc(post.body);
   const rating = await fetchRatingSummary(post.slug);
   const url = `${SITE_URL}/blog/${encodeURIComponent(post.slug)}`;
-  const categoryTitle = categoryTitleOf(post.category);
+  const categoryTitle = postCategoryTitle(post);
 
   const jsonLd: Record<string, unknown> = {
     "@context": "https://schema.org",
@@ -149,7 +149,7 @@ export default async function Page({ params }: { params: Params }) {
                 href={`/blog/category/${post.category}`}
                 className="w-fit rounded-full border border-accent/30 bg-accent-soft px-4 py-1.5 text-sm font-medium text-accent transition-all hover:border-accent/60 hover:shadow-[0_0_24px_-8px_var(--accent)]"
               >
-                {categoryTitleOf(post.category)}
+                {postCategoryTitle(post)}
               </a>
               {rating && rating.count > 0 && (
                 <a

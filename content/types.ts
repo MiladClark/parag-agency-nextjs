@@ -199,6 +199,8 @@ export interface BlogPost {
   coverGradient?: string;
   /** Category slug (see BlogCategory). */
   category: string;
+  /** Category title as set in the CMS. */
+  categoryTitle?: string;
   tags: string[];
   author: BlogAuthor;
   /** ISO date string. */

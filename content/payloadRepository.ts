@@ -269,7 +269,8 @@ function mapAuthor(a: PayloadAuthor | string | null | undefined): BlogAuthor {
 }
 
 function mapPost(doc: PayloadPost): BlogPost {
-  const category = doc.category && typeof doc.category === "object" ? doc.category.slug : "";
+  const categoryDoc = doc.category && typeof doc.category === "object" ? doc.category : null;
+  const category = categoryDoc?.slug ?? "";
   return {
     slug: doc.slug,
     title: doc.title,
@@ -277,6 +278,7 @@ function mapPost(doc: PayloadPost): BlogPost {
     coverImage: mediaUrl(doc.coverImage),
     coverGradient: doc.coverGradient ?? undefined,
     category,
+    categoryTitle: categoryDoc?.title || undefined,
     tags: (doc.tags ?? []).map((t) => t.tag),
     author: mapAuthor(doc.author),
     publishedAt: doc.publishedAt,
