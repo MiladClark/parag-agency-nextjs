@@ -26,7 +26,12 @@ export async function GET() {
   return new Response(`${text.replace(/\r\n?/g, "\n").trim()}\n`, {
     headers: {
       "Content-Type": "text/plain; charset=utf-8",
-      "Cache-Control": "public, max-age=0, s-maxage=3600, stale-while-revalidate=86400",
+      // Short CDN lifetime, no stale copies. The panel's cache hook only clears
+      // Next's cache, not the CDN's edges, and each edge keeps its own copy: with
+      // a long s-maxage + stale-while-revalidate, a brief «به‌زودی» left some
+      // edges serving "Disallow: /" for up to a day after the site went live.
+      // Crawlers fetch robots.txt rarely, so going to the origin costs nothing.
+      "Cache-Control": "public, max-age=0, s-maxage=60, must-revalidate",
     },
   });
 }
