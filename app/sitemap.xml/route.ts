@@ -1,5 +1,5 @@
 import { getContentRepository } from "@/content/repository";
-import { indexXml, indexingDisabled, newest, xmlResponse, type SitemapSection } from "@/lib/sitemap";
+import { indexXml, newest, xmlResponse, type SitemapSection } from "@/lib/sitemap";
 
 // The sitemap index — one entry per section file. Sections with nothing in them
 // are dropped rather than advertised as empty, which is what Search Console
@@ -7,8 +7,6 @@ import { indexXml, indexingDisabled, newest, xmlResponse, type SitemapSection } 
 export const revalidate = 3600;
 
 export async function GET() {
-  if (await indexingDisabled()) return xmlResponse(indexXml([]));
-
   const repo = getContentRepository();
   const [services, { posts }, categories, tags, portfolio] = await Promise.all([
     repo.listServices(),

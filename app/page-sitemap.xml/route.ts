@@ -1,4 +1,4 @@
-import { indexingDisabled, urlsetXml, xmlResponse, type SitemapEntry } from "@/lib/sitemap";
+import { urlsetXml, xmlResponse, type SitemapEntry } from "@/lib/sitemap";
 
 // Static, hand-built routes. Detail pages (services, portfolio, posts) live in
 // their own section files.
@@ -14,8 +14,6 @@ const PAGES: SitemapEntry[] = [
 ];
 
 export async function GET() {
-  if (await indexingDisabled()) return xmlResponse(urlsetXml([]));
-
   const now = new Date();
   return xmlResponse(urlsetXml(PAGES.map((page) => ({ ...page, lastmod: now }))));
 }

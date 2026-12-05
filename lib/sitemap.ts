@@ -1,4 +1,3 @@
-import { getSiteSettings } from "./siteSettings";
 import { SITE_URL } from "./seo";
 
 // XML sitemap plumbing shared by every sitemap route.
@@ -6,8 +5,8 @@ import { SITE_URL } from "./seo";
 // Layout follows the convention search consoles (and Rank Math / Yoast) expect:
 // /sitemap.xml is an *index* that points at one file per content type —
 // /page-sitemap.xml, /post-sitemap.xml, /category-sitemap.xml, … — instead of a
-// single flat file. Every document carries an <?xml-stylesheet?> pointing at
-// /sitemap.xsl, which crawlers ignore and browsers render as a table.
+// single flat file. Plain XML, no <?xml-stylesheet?>: browsers are dropping XSLT,
+// and the readable view lives in the panel (website → «نقشه سایت و robots»).
 
 // Single source of truth stays lib/seo.ts; re-exported so sitemap routes only
 // ever need this module.
@@ -77,8 +76,7 @@ export function newest(values: (Date | string | null | undefined)[]): Date | nul
   return best === null ? null : new Date(best);
 }
 
-const HEADER = `<?xml version="1.0" encoding="UTF-8"?>
-<?xml-stylesheet type="text/xsl" href="${"/sitemap.xsl"}"?>`;
+const HEADER = `<?xml version="1.0" encoding="UTF-8"?>`;
 
 /* -------------------------------- documents ------------------------------- */
 
@@ -136,14 +134,4 @@ export function xmlResponse(body: string): Response {
       "Cache-Control": "public, max-age=0, s-maxage=3600, stale-while-revalidate=86400",
     },
   });
-}
-
-/**
- * The CMS indexing switch. When a site is flagged noindex, robots.txt already
- * disallows everything — serving an empty (but well-formed) sitemap keeps the
- * two consistent instead of advertising URLs nobody may crawl.
- */
-export async function indexingDisabled(): Promise<boolean> {
-  const { indexing, availability } = await getSiteSettings();
-  return indexing.noindex === true || availability.mode !== "live";
 }

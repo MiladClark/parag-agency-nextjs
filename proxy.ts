@@ -51,9 +51,24 @@ async function readGate(): Promise<Gate> {
 const isEndpoint = (path: string) =>
   path.startsWith("/api/") || /\.(?:xml|txt|json|webmanifest)$/.test(path);
 
+/** The host the visitor typed (behind a CDN, X-Forwarded-Host carries it). */
+const requestHost = (request: NextRequest) =>
+  (request.headers.get("x-forwarded-host") ?? request.headers.get("host") ?? "")
+    .split(",")[0]
+    .trim()
+    .toLowerCase();
+
 export async function proxy(request: NextRequest) {
-  const { mode, noindex } = await readGate();
   const path = request.nextUrl.pathname;
+
+  // One host per site: www.example.com answers with a 301 to example.com, so
+  // search engines index one copy of each page — the one the sitemap lists.
+  const host = requestHost(request);
+  if (host.startsWith("www.")) {
+    return NextResponse.redirect(`https://${host.slice(4)}${path}${request.nextUrl.search}`, 301);
+  }
+
+  const { mode, noindex } = await readGate();
 
   if (mode === "live") {
     const res = NextResponse.next();

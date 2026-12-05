@@ -12,6 +12,8 @@ export type CmsSiteSettings = {
   tenant: { slug: string; name: string | null; domain: string | null };
   seo: { primaryKeyword: string | null };
   indexing: { noindex: boolean };
+  /** robots.txt written in the panel; null → this site's default (app/robots.txt). */
+  robots: { txt: string | null };
   availability: { mode: "live" | "maintenance" | "coming-soon"; message: string | null };
   analytics: {
     gtmId: string | null;
@@ -35,6 +37,7 @@ const DEFAULTS: CmsSiteSettings = {
   tenant: { slug: CURRENT_TENANT, name: null, domain: null },
   seo: { primaryKeyword: null },
   indexing: { noindex: false },
+  robots: { txt: null },
   availability: { mode: "live", message: null },
   analytics: { gtmId: null, ga4Id: null, clarityId: null },
   verification: { google: null, bing: null, yandex: null },
@@ -59,6 +62,7 @@ export async function getSiteSettings(): Promise<CmsSiteSettings> {
       tenant: { slug?: string; name?: string | null; domain?: string | null };
       seo: { primaryKeyword?: string | null };
       indexing: { noindex?: boolean };
+      robots: { txt?: string | null };
       availability: { mode?: string; message?: string | null };
       analytics: { gtmId?: string | null; ga4Id?: string | null; clarityId?: string | null };
       verification: { google?: string | null; bing?: string | null; yandex?: string | null };
@@ -74,6 +78,7 @@ export async function getSiteSettings(): Promise<CmsSiteSettings> {
       },
       seo: { primaryKeyword: asTrimmed(data.seo?.primaryKeyword) },
       indexing: { noindex: data.indexing?.noindex === true },
+      robots: { txt: asTrimmed(data.robots?.txt) },
       availability: {
         mode: data.availability?.mode === "maintenance" || data.availability?.mode === "coming-soon"
           ? data.availability.mode
