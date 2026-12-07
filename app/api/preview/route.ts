@@ -1,6 +1,9 @@
+import { createHash, timingSafeEqual } from "node:crypto";
 import { draftMode } from "next/headers";
 import { redirect } from "next/navigation";
 import { NextRequest } from "next/server";
+
+const digest = (value: string) => createHash("sha256").update(value).digest();
 
 // Entry point for «پیش‌نمایش» in the Payload admin.
 //
@@ -11,16 +14,22 @@ import { NextRequest } from "next/server";
 // the browser can read it back out.
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
-  const secret = searchParams.get("secret");
+  const secret = searchParams.get("secret") ?? "";
   const slug = searchParams.get("slug");
   const token = searchParams.get("token");
 
   const expected = process.env.PREVIEW_SECRET;
   if (!expected) {
-    return new Response("پیش‌نمایش پیکربندی نشده است (PREVIEW_SECRET).", { status: 500 });
+    return new Response("پیش‌نمایش پیکربندی نشده است (PREVIEW_SECRET).", {
+      status: 500,
+      headers: { "Cache-Control": "no-store" },
+    });
   }
-  if (secret !== expected || !slug) {
-    return new Response("درخواست پیش‌نمایش نامعتبر است.", { status: 401 });
+  if (!timingSafeEqual(digest(secret), digest(expected)) || !slug) {
+    return new Response("درخواست پیش‌نمایش نامعتبر است.", {
+      status: 401,
+      headers: { "Cache-Control": "no-store" },
+    });
   }
 
   const draft = await draftMode();

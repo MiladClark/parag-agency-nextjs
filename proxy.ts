@@ -51,6 +51,17 @@ async function readGate(): Promise<Gate> {
 const isEndpoint = (path: string) =>
   path.startsWith("/api/") || /\.(?:xml|txt|json|webmanifest)$/.test(path);
 
+/** Canonical host for www → apex redirect; prevents open redirect via spoofed X-Forwarded-Host. */
+const CANONICAL_HOST = (() => {
+  try {
+    return new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://parag.agency").hostname
+      .toLowerCase()
+      .replace(/^www\./, "");
+  } catch {
+    return "parag.agency";
+  }
+})();
+
 /** The host the visitor typed (behind a CDN, X-Forwarded-Host carries it). */
 const requestHost = (request: NextRequest) =>
   (request.headers.get("x-forwarded-host") ?? request.headers.get("host") ?? "")
@@ -64,8 +75,8 @@ export async function proxy(request: NextRequest) {
   // One host per site: www.example.com answers with a 301 to example.com, so
   // search engines index one copy of each page — the one the sitemap lists.
   const host = requestHost(request);
-  if (host.startsWith("www.")) {
-    return NextResponse.redirect(`https://${host.slice(4)}${path}${request.nextUrl.search}`, 301);
+  if (host === `www.${CANONICAL_HOST}`) {
+    return NextResponse.redirect(`https://${CANONICAL_HOST}${path}${request.nextUrl.search}`, 301);
   }
 
   const { mode, noindex } = await readGate();
