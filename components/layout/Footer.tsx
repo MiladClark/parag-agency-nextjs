@@ -11,6 +11,8 @@ import { siteSettings } from "../../content/data/site";
 import { services } from "../../content/data/services";
 import { toPersianDigits } from "../../lib/format";
 import { Icon } from "../ui/Icon";
+import { ShineText } from "../ui/ShineText";
+import { SectionLink } from "../ui/SectionLink";
 
 const SPRING = { type: "spring", stiffness: 300, damping: 24 } as const;
 
@@ -55,19 +57,20 @@ export function Footer() {
               پروژه‌ای در ذهن دارید؟
             </h2>
             <p className="mt-2 max-w-md text-sm leading-7 text-text-muted">
-              از استراتژی تا اجرا کنار شما هستیم. اولین جلسه مشاوره رایگان است.
+              <ShineText>از استراتژی تا اجرا کنار شما هستیم. اولین جلسه مشاوره رایگان است.</ShineText>
             </p>
           </div>
-          <motion.a
-            href="/contact"
+          <motion.div
             whileHover={reduce ? undefined : { scale: 1.04 }}
             whileTap={reduce ? undefined : { scale: 0.97 }}
             transition={SPRING}
-            className="group relative isolate flex shrink-0 items-center gap-2.5 overflow-hidden rounded-full bg-linear-to-b from-accent to-accent-hover px-7 py-3.5 text-sm font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_12px_28px_-10px_color-mix(in_srgb,var(--accent)_60%,transparent)] transition-all duration-300 after:absolute after:inset-0 after:-z-10 after:-translate-x-[150%] after:bg-linear-to-r after:from-transparent after:via-white/25 after:to-transparent after:transition-transform after:duration-700 after:ease-out hover:brightness-110 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_18px_38px_-12px_color-mix(in_srgb,var(--accent)_75%,transparent)] hover:after:translate-x-[150%]"
+            className="shrink-0"
           >
-            شروع همکاری
-            <ArrowLeft className="h-4 w-4 transition-transform duration-300 group-hover:-translate-x-1" />
-          </motion.a>
+            <SectionLink href="/contact" size="lg" className="group">
+              شروع همکاری
+              <ArrowLeft className="h-4 w-4 transition-transform duration-300 group-hover:-translate-x-1" />
+            </SectionLink>
+          </motion.div>
         </div>
       </div>
 

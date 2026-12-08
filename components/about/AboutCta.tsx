@@ -2,7 +2,8 @@
 
 import { motion, useReducedMotion } from "motion/react";
 import { ArrowLeft } from "lucide-react";
-import { ButtonLink } from "../ui/Button";
+import { SectionLink } from "../ui/SectionLink";
+import { ShineText } from "../ui/ShineText";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -37,11 +38,11 @@ export function AboutCta({
 
         <div className="relative mx-auto flex max-w-2xl flex-col items-center gap-5">
           <h2 className="text-3xl font-black leading-snug text-text sm:text-4xl">{title}</h2>
-          <p className="text-sm leading-8 text-text-muted sm:text-base">{body}</p>
-          <ButtonLink href={cta.href} size="lg" className="mt-2">
+          <p className="text-sm leading-8 text-text-muted sm:text-base"><ShineText>{body}</ShineText></p>
+          <SectionLink href={cta.href} size="lg" className="mt-2">
             {cta.label}
             <ArrowLeft className="h-4 w-4" />
-          </ButtonLink>
+          </SectionLink>
         </div>
       </motion.div>
     </section>

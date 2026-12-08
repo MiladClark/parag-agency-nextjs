@@ -1,12 +1,13 @@
 "use client";
 
-import { useRef } from "react";
+import type { ReactNode, RefObject } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import type { PageHero } from "../../content/types";
 import { Container, SectionLabel } from "../ui/Section";
 import { ButtonGroup, ButtonLink, groupItem } from "../ui/Button";
+import { SectionLink } from "../ui/SectionLink";
 import { Icon } from "../ui/Icon";
-import { NeonInfinity } from "./NeonInfinity";
+import { ShineText } from "../ui/ShineText";
 
 const headlineContainer = {
   hidden: {},
@@ -28,16 +29,22 @@ const wordVariantReduced = {
   show: { opacity: 1, transition: { duration: 0.4 } },
 };
 
-export function CinematicHero({ hero }: { hero: PageHero }) {
-  const ref = useRef<HTMLDivElement | null>(null);
+export function CinematicHero({
+  hero,
+  sectionRef,
+  visual,
+}: {
+  hero: PageHero;
+  sectionRef: RefObject<HTMLElement | null>;
+  visual: ReactNode;
+}) {
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({
-    target: ref,
+    target: sectionRef,
     offset: ["start start", "end start"],
   });
   const contentY = useTransform(scrollYProgress, [0, 1], [0, -90]);
   const contentOpacity = useTransform(scrollYProgress, [0, 0.75], [1, 0]);
-  const visualY = useTransform(scrollYProgress, [0, 1], [0, -40]);
 
   const words = hero.title.split(" ");
   const rise = (delay: number) =>
@@ -51,8 +58,8 @@ export function CinematicHero({ hero }: { hero: PageHero }) {
 
   return (
     <section
-      ref={ref}
-      className="relative flex min-h-screen items-center overflow-hidden pt-28 pb-12 sm:pt-32 lg:pb-0 lg:pt-0"
+      ref={sectionRef}
+      className="relative flex min-h-screen items-center overflow-x-clip pt-28 pb-12 sm:pt-32 lg:pb-0 lg:pt-0"
     >
       <Container className="relative z-10">
         <div className="grid items-center gap-10 sm:gap-12 lg:grid-cols-[1fr_1.15fr] lg:gap-10">
@@ -90,7 +97,7 @@ export function CinematicHero({ hero }: { hero: PageHero }) {
                 {...rise(0.55)}
                 className="mt-4 max-w-xl text-sm leading-7 text-text-muted sm:mt-7 sm:text-lg sm:leading-9"
               >
-                {hero.subtitle}
+                <ShineText>{hero.subtitle}</ShineText>
               </motion.p>
             )}
 
@@ -100,10 +107,10 @@ export function CinematicHero({ hero }: { hero: PageHero }) {
             >
               <ButtonGroup>
                 {hero.cta && (
-                  <ButtonLink href={hero.cta.href} size="lg" className={groupItem}>
+                  <SectionLink href={hero.cta.href} size="lg" className={groupItem}>
                     {hero.cta.label}
                     <Icon name="arrow-left" />
-                  </ButtonLink>
+                  </SectionLink>
                 )}
                 {hero.secondaryCta && (
                   <ButtonLink
@@ -142,12 +149,7 @@ export function CinematicHero({ hero }: { hero: PageHero }) {
           </motion.div>
 
           {/* Neon infinity (left in RTL) */}
-          <motion.div
-            style={reduce ? undefined : { y: visualY }}
-            className="relative order-1 lg:order-2"
-          >
-            <NeonInfinity />
-          </motion.div>
+          <div className="relative order-1 lg:order-2">{visual}</div>
         </div>
       </Container>
 

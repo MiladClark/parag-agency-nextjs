@@ -6,6 +6,7 @@ import { motion, useInView, useMotionValueEvent, useScroll, useTransform, type M
 import { journeySteps } from "../../content/data/home";
 import { DESKTOP_QUERY, useMediaQuery } from "../../lib/useMediaQuery";
 import { buildJourneyGeometry, JOURNEY_ENTRY_X, JOURNEY_EXIT_X } from "../../lib/journeyGeometry";
+import { ShineText } from "../ui/ShineText";
 import "./journey-steps.css";
 
 const artwork = ["discovery", "strategy", "creativity", "growth"];
@@ -104,7 +105,7 @@ function JourneyPanel({ index, progress, active, load }: { index: number; progre
     <article className="journey-panel" dir="rtl" aria-hidden={!active} style={{ perspective: 1400 }}>
       <motion.div className="journey-copy" style={{ y: textY, x: textX, opacity }}>
         <h3>{step.title}</h3>
-        <p className="journey-description">{step.body}</p>
+        <p className="journey-description"><ShineText>{step.body}</ShineText></p>
       </motion.div>
       <motion.div className="journey-art" style={{ x: artX, y: artY, rotateY, rotateZ, scale, opacity }} aria-hidden>
         <Image src={`/images/journey/${artwork[index]}.webp`} alt="" width={900} height={900} sizes={PINNED_ART_SIZES} loading={load ? "eager" : "lazy"} draggable={false} />
@@ -182,7 +183,7 @@ function CarouselPanel({ index, chapter, active, load }: { index: number; chapte
       </motion.div>
       <motion.div className="journey-carousel-copy" style={{ y: textY, opacity }}>
         <h3>{step.title}</h3>
-        <p className="journey-description">{step.body}</p>
+        <p className="journey-description"><ShineText>{step.body}</ShineText></p>
       </motion.div>
     </article>
   );
@@ -199,7 +200,7 @@ function StaticJourney() {
               <Image src={`/images/journey/${artwork[i]}.webp`} alt="" width={900} height={900} sizes={STATIC_ART_SIZES} draggable={false} />
             </div>
             <h3>{step.title}</h3>
-            <p className="journey-description">{step.body}</p>
+            <p className="journey-description"><ShineText>{step.body}</ShineText></p>
           </article>
         ))}
       </div>

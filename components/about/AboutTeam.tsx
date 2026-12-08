@@ -1,6 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion } from "motion/react";
+import { ShineText } from "../ui/ShineText";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 const SPRING = { type: "spring", stiffness: 300, damping: 22 } as const;
@@ -43,7 +44,7 @@ export function AboutTeam({
             transition={{ duration: 0.55, delay: 0.05, ease: EASE }}
             className="mt-3 text-sm leading-7 text-text-muted sm:text-base"
           >
-            {body}
+            <ShineText>{body}</ShineText>
           </motion.p>
         </div>
 

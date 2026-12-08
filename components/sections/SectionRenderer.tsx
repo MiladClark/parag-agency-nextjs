@@ -1,7 +1,8 @@
 import type { ContentSection, PortfolioItem, Service } from "../../content/types";
 import { Section, SectionHeading } from "../ui/Section";
-import { ButtonLink } from "../ui/Button";
+import { SectionLink } from "../ui/SectionLink";
 import { Icon } from "../ui/Icon";
+import { ShineText } from "../ui/ShineText";
 import { Reveal } from "../Reveal";
 import { ServiceCard } from "../cards/ServiceCard";
 import { PortfolioCard } from "../cards/PortfolioCard";
@@ -21,7 +22,7 @@ export function SectionRenderer({
         <Section id={section.id}>
           <Reveal className="mx-auto max-w-3xl text-center">
             {section.eyebrow && (
-              <span className="text-sm font-medium text-accent">{section.eyebrow}</span>
+              <ShineText className="text-sm font-medium text-accent">{section.eyebrow}</ShineText>
             )}
             {section.title && (
               <h2 className="mt-4 text-3xl font-bold leading-tight text-text sm:text-4xl">
@@ -29,7 +30,7 @@ export function SectionRenderer({
               </h2>
             )}
             {section.body && (
-              <p className="mt-6 text-lg leading-9 text-text-muted">{section.body}</p>
+              <p className="mt-6 text-lg leading-9 text-text-muted"><ShineText>{section.body}</ShineText></p>
             )}
           </Reveal>
         </Section>
@@ -97,9 +98,9 @@ export function SectionRenderer({
             ))}
           </div>
           <div className="mt-12 flex justify-center">
-            <ButtonLink href="/portfolio" variant="secondary">
+            <SectionLink href="/portfolio" variant="secondary">
               مشاهده همه نمونه‌کارها
-            </ButtonLink>
+            </SectionLink>
           </div>
         </Section>
       );
@@ -118,14 +119,14 @@ export function SectionRenderer({
               )}
               {section.body && (
                 <p className="relative mx-auto mt-4 max-w-xl text-base leading-8 text-text-muted">
-                  {section.body}
+                  <ShineText>{section.body}</ShineText>
                 </p>
               )}
               {section.cta && (
                 <div className="relative mt-8 flex justify-center">
-                  <ButtonLink href={section.cta.href} size="lg">
+                  <SectionLink href={section.cta.href} size="lg">
                     {section.cta.label}
-                  </ButtonLink>
+                  </SectionLink>
                 </div>
               )}
             </div>

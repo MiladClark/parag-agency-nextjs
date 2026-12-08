@@ -4,6 +4,7 @@ import { useId, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { CheckCircle2, Send } from "lucide-react";
 import { Button } from "./ui/Button";
+import { ShineText } from "./ui/ShineText";
 import { submitContact } from "../lib/siteApi";
 
 type Field = "name" | "email" | "phone" | "message";
@@ -112,7 +113,7 @@ export function ContactForm() {
           <div>
             <h2 className="text-xl font-black text-text sm:text-2xl">پیام بفرستید</h2>
             <p className="mt-1.5 text-sm leading-7 text-text-muted">
-              جزئیات پروژه را بنویسید؛ ما مسیر بعدی را با هم مشخص می‌کنیم.
+              <ShineText>جزئیات پروژه را بنویسید؛ ما مسیر بعدی را با هم مشخص می‌کنیم.</ShineText>
             </p>
           </div>
 

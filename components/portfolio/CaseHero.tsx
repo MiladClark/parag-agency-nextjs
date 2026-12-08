@@ -2,7 +2,8 @@
 
 import { motion, useReducedMotion } from "motion/react";
 import { ArrowLeft, ArrowUpLeft } from "lucide-react";
-import { ButtonLink } from "../ui/Button";
+import { SectionLink } from "../ui/SectionLink";
+import { ShineText } from "../ui/ShineText";
 import { DeviceStage } from "./DeviceStage";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -75,7 +76,7 @@ export function CaseHero({
               transition={{ duration: 0.65, delay: 0.1, ease: EASE }}
               className="mt-5 max-w-xl text-base leading-8 text-text-muted"
             >
-              {summary}
+              <ShineText>{summary}</ShineText>
             </motion.p>
             <motion.div
               initial={reduce ? false : { opacity: 0, y: 14 }}
@@ -83,10 +84,10 @@ export function CaseHero({
               transition={{ duration: 0.6, delay: 0.16, ease: EASE }}
               className="mt-8"
             >
-              <ButtonLink href="/contact" size="lg">
+              <SectionLink href="/contact" size="lg">
                 پروژه مشابه دارید؟
                 <ArrowLeft className="h-4 w-4" />
-              </ButtonLink>
+              </SectionLink>
             </motion.div>
           </div>
 

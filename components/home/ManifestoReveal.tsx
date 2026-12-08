@@ -1,16 +1,25 @@
 "use client";
 
-import { useRef } from "react";
+import type { ReactNode, RefObject } from "react";
 import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "motion/react";
 import { manifestoLines } from "../../content/data/home";
 
 // Scrollytelling centerpiece: the manifesto lights up word-by-word as the user
 // scrolls through a tall pinned section — the classic "scroll-tell" reveal.
-export function ManifestoReveal() {
-  const ref = useRef<HTMLDivElement | null>(null);
+export function ManifestoReveal({
+  sectionRef,
+  stickyRef,
+  landingRef,
+  landingVisual,
+}: {
+  sectionRef: RefObject<HTMLElement | null>;
+  stickyRef: RefObject<HTMLDivElement | null>;
+  landingRef: RefObject<HTMLDivElement | null>;
+  landingVisual?: ReactNode;
+}) {
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({
-    target: ref,
+    target: sectionRef,
     offset: ["start start", "end end"],
   });
 
@@ -31,10 +40,13 @@ export function ManifestoReveal() {
     // 260vh of scroll for three lines is a long hold on a stacked layout, where
     // the same reveal reads fine over a shorter run. Desktop keeps the original
     // pacing.
-    <section ref={ref} className="relative h-[150vh] lg:h-[260vh]">
-      <div className="sticky top-0 flex h-screen items-center">
+    <section ref={sectionRef} className="relative h-[150vh] lg:h-[260vh]">
+      <div ref={stickyRef} className="sticky top-0 flex h-screen items-center">
         <div className="mx-auto w-full max-w-5xl px-5 sm:px-8">
-          <div className="flex flex-col gap-3 text-center sm:gap-4">
+          <div className="relative flex flex-col gap-3 text-center sm:gap-4">
+            <div ref={landingRef} aria-hidden="true" className="pointer-events-none absolute bottom-full left-1/2 mb-4 h-16 w-28 -translate-x-1/2 sm:mb-6 sm:h-24 sm:w-40">
+              {landingVisual}
+            </div>
             {lines.map(({ li, arr }) => (
               <p
                 key={li}

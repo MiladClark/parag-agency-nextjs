@@ -2,17 +2,20 @@
 
 import NextLink from "next/link";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { usePathname } from "next/navigation";
 import { motion, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
 import { Menu, Search } from "lucide-react";
+import { useTheme } from "@/lib/useTheme";
 import { services } from "../../content/data/services";
 import { Icon } from "../ui/Icon";
+import GlassSurface from "../ui/GlassSurface/GlassSurface";
 import { ThemeToggle } from "../ThemeToggle";
 import { HoverMenu } from "./HoverMenu";
 import { SearchPalette, MobileMenu } from "./DeferredOverlays";
 
 const SPRING = { type: "spring", stiffness: 380, damping: 32, mass: 0.7 } as const;
+const GLASS_TINT = { dark: "#0b231c", light: "#c9c9c9" };
 
 type NavEntry = { label: string; href: string; mega?: boolean };
 
@@ -32,6 +35,7 @@ function isActive(href: string, path: string): boolean {
 export function Header() {
   const path = usePathname() ?? "/";
   const reduce = useReducedMotion();
+  const { theme } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [floating, setFloating] = useState(false);
@@ -40,8 +44,7 @@ export function Header() {
   // The glassy island detaches from the top edge after 150px of scroll.
   const { scrollY } = useScroll();
   useMotionValueEvent(scrollY, "change", (y) => {
-    const next = y > 150;
-    setFloating((prev) => (prev === next ? prev : next));
+    setFloating(y > 150);
   });
 
   const [menuPath, setMenuPath] = useState(path);
@@ -72,20 +75,31 @@ export function Header() {
             floating ? "mt-3 max-w-6xl px-3 sm:mt-4 sm:px-4" : "mt-0 max-w-none px-0"
           }`}
         >
-          <div
-            className={`relative transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-              floating
-                ? "rounded-full border border-border/60 shadow-[0_18px_50px_-20px_rgba(0,0,0,0.55)]"
-                : "rounded-none border border-transparent"
-            }`}
-          >
-            {/* Glass layer fades in; blur stays constant so only opacity animates. */}
-            <div
-              className={`pointer-events-none absolute inset-0 rounded-[inherit] bg-bg/75 backdrop-blur-2xl backdrop-saturate-150 transition-opacity duration-500 ${
-                floating ? "opacity-100" : "opacity-0"
-              }`}
-              aria-hidden
-            />
+          <div className="relative">
+            {floating && (
+              <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+                <GlassSurface
+                  className="header-glass"
+                  width="100%"
+                  height="100%"
+                  borderRadius={32}
+                  borderWidth={0.01}
+                  brightness={72}
+                  opacity={0.73}
+                  blur={23}
+                  distortionScale={-89}
+                  displace={4.2}
+                  backgroundOpacity={0.3}
+                  saturation={1}
+                  redOffset={0}
+                  greenOffset={0}
+                  blueOffset={0}
+                  style={{
+                    "--header-glass-tint": GLASS_TINT[theme],
+                  } as CSSProperties}
+                />
+              </div>
+            )}
 
             <div
               className={`relative mx-auto flex max-w-7xl items-center justify-between gap-3 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] lg:grid lg:grid-cols-[1fr_auto_1fr] ${
@@ -133,14 +147,19 @@ export function Header() {
 
           {/* Center pill nav: hover highlight glides between items. */}
           <nav
-            className="relative hidden items-center rounded-full border border-border/60 bg-gradient-to-b from-panel/70 via-panel/40 to-panel/20 p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.07),inset_0_-1px_0_rgba(0,0,0,0.2),0_10px_30px_-18px_rgba(0,0,0,0.7)] backdrop-blur-xl lg:flex lg:justify-self-center"
+            className={`relative hidden items-center rounded-full border p-1 lg:flex lg:justify-self-center ${
+              floating
+                ? "header-glass-nav border-transparent"
+                : "border-border/60 bg-gradient-to-b from-panel/70 via-panel/40 to-panel/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.07),inset_0_-1px_0_rgba(0,0,0,0.2),0_10px_30px_-18px_rgba(0,0,0,0.7)] backdrop-blur-xl"
+            }`}
             onMouseLeave={() => setHovered(null)}
           >
-            {/* faint accent bloom inside the pill */}
-            <span
-              className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-l from-transparent via-accent/40 to-transparent"
-              aria-hidden
-            />
+            {!floating && (
+              <span
+                className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-l from-transparent via-accent/40 to-transparent"
+                aria-hidden
+              />
+            )}
             {navEntries.map((item) => {
               const active = isActive(item.href, path);
               const inner = (
@@ -199,28 +218,16 @@ export function Header() {
 
           {/* End actions */}
           <div className="flex shrink-0 items-center gap-2 lg:justify-self-end">
-            {/* Desktop search trigger */}
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              className="group hidden h-10 items-center gap-2.5 rounded-full border border-border/50 bg-transparent ps-3.5 pe-2 text-sm text-text-muted transition-all hover:border-accent/30 hover:bg-gradient-to-l hover:from-accent/10 hover:via-transparent hover:to-transparent hover:text-text lg:flex"
               aria-label="جستجو در سایت"
+              aria-haspopup="dialog"
+              aria-keyshortcuts="Control+K Meta+K"
+              title="جستجو در سایت"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-border/50 bg-transparent text-text-muted transition-colors hover:border-accent/40 hover:text-accent"
             >
-              <Search className="h-4 w-4 text-accent" />
-              <span className="pe-3">جستجو</span>
-              <kbd className="rounded-md border border-border/60 px-1.5 py-0.5 font-sans text-[10px] text-text-muted">
-                Ctrl K
-              </kbd>
-            </button>
-
-            {/* Mobile search trigger */}
-            <button
-              type="button"
-              onClick={() => setSearchOpen(true)}
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-border/50 bg-transparent text-text transition-colors hover:border-accent/40 hover:text-accent lg:hidden"
-              aria-label="جستجو"
-            >
-              <Search className="h-4 w-4" />
+              <Search className="size-[18px]" aria-hidden="true" />
             </button>
 
             <ThemeToggle />

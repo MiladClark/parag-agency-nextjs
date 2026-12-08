@@ -8,33 +8,30 @@
   "scripts": {
     "dev": "next dev -p 3602",
     "build": "next build",
-    "start": "bash start-aapanel.sh",
-    "start:next": "next start -p 3602 -H 0.0.0.0",
-    "start:standalone": "node .next/standalone/server.js",
-    "deploy": "bash scripts/deploy.sh",
+    "start": "next start",
     "lint": "eslint",
     "audit:performance": "node scripts/audit-performance.mjs",
     "typecheck": "tsc --noEmit --incremental false"
   },
   "dependencies": {
-    "@fontsource-variable/vazirmatn": "^5.2.8",
-    "lenis": "^1.3.27",
-    "lucide-react": "^1.22.0",
-    "maplibre-gl": "^6.16.0",
-    "motion": "^12.42.1",
+    "@fontsource-variable/vazirmatn": "^5.3.1",
+    "lenis": "^1.3.30",
+    "lucide-react": "^1.88.0",
+    "maplibre-gl": "^6.21.0",
+    "motion": "^12.43.0",
     "next": "16.5.0",
     "react": "19.2.4",
     "react-dom": "19.2.4"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "4.3.3",
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "eslint": "^9",
+    "@types/node": "^20.19.43",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^9.39.5",
     "eslint-config-next": "16.5.0",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "typescript": "^5.9.3"
   },
   "packageManager": "pnpm@11.24.0"
 }

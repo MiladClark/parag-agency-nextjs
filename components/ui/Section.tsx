@@ -1,3 +1,5 @@
+import { ShineText } from "./ShineText";
+
 export function Container({
   className = "",
   children,
@@ -55,9 +57,7 @@ export function SectionLabel({
       ) : (
         <span className="h-px w-8 bg-linear-to-l from-transparent to-accent/80" aria-hidden />
       )}
-      <span className="bg-linear-to-l from-accent via-accent-hover to-accent bg-clip-text text-transparent">
-        {children}
-      </span>
+      <ShineText className="text-accent">{children}</ShineText>
       {align === "center" && (
         <span className="h-px w-8 bg-linear-to-l from-accent/80 to-transparent" aria-hidden />
       )}
@@ -119,7 +119,7 @@ export function SectionHeading({
             centered ? "mx-auto" : "",
           ].join(" ")}
         >
-          {body}
+          <ShineText>{body}</ShineText>
         </p>
       )}
       <span

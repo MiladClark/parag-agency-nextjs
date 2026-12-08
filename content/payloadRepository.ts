@@ -41,11 +41,13 @@ async function previewContext(): Promise<{ enabled: boolean; token?: string }> {
 }
 
 async function get<T>(path: string, preview?: { enabled: boolean; token?: string }): Promise<T> {
+  const token = preview?.enabled ? preview.token : undefined;
   const res = await fetch(`${PAYLOAD_URL}/api${path}`, {
     // A preview must never be served from cache, or the editor sees the copy
-    // they just changed away from.
-    ...(preview?.enabled
-      ? { cache: "no-store" as const, headers: preview.token ? { Authorization: `JWT ${preview.token}` } : {} }
+    // they just changed away from. In dev, avoid background revalidation so
+    // connection errors reach the repository fallback while the local CMS is off.
+    ...(preview?.enabled || process.env.NODE_ENV === "development"
+      ? { cache: "no-store" as const, headers: token ? { Authorization: `JWT ${token}` } : undefined }
       : { next: { revalidate: 60, tags: [`cms:${CURRENT_TENANT}`] } }),
   });
   if (!res.ok) throw new Error(`Payload API ${path} failed: ${res.status}`);

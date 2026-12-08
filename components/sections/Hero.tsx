@@ -1,7 +1,8 @@
 import type { PageHero } from "../../content/types";
 import { Container, SectionLabel } from "../ui/Section";
-import { ButtonLink } from "../ui/Button";
+import { SectionLink } from "../ui/SectionLink";
 import { Icon } from "../ui/Icon";
+import { ShineText } from "../ui/ShineText";
 
 export function Hero({ hero, compact = false }: { hero: PageHero; compact?: boolean }) {
   return (
@@ -37,7 +38,7 @@ export function Hero({ hero, compact = false }: { hero: PageHero; compact?: bool
               className="mt-6 max-w-2xl text-base leading-8 text-text-muted sm:text-lg sm:leading-9"
               style={{ animation: "float-up 0.6s ease 0.16s both" }}
             >
-              {hero.subtitle}
+              <ShineText>{hero.subtitle}</ShineText>
             </p>
           )}
           <span
@@ -51,15 +52,15 @@ export function Hero({ hero, compact = false }: { hero: PageHero; compact?: bool
               style={{ animation: "float-up 0.6s ease 0.24s both" }}
             >
               {hero.cta && (
-                <ButtonLink href={hero.cta.href} size="lg">
+                <SectionLink href={hero.cta.href} size="lg">
                   {hero.cta.label}
                   <Icon name="arrow-left" />
-                </ButtonLink>
+                </SectionLink>
               )}
               {hero.secondaryCta && (
-                <ButtonLink href={hero.secondaryCta.href} variant="secondary" size="lg">
+                <SectionLink href={hero.secondaryCta.href} variant="secondary" size="lg">
                   {hero.secondaryCta.label}
-                </ButtonLink>
+                </SectionLink>
               )}
             </div>
           )}

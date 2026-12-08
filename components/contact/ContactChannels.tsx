@@ -4,6 +4,7 @@ import { directionsUrl, phoneHref, type CmsContact } from "@/lib/contact";
 import { motion, useReducedMotion } from "motion/react";
 import { ArrowUpLeft, Clock3, MessageCircle } from "lucide-react";
 import { Icon } from "../ui/Icon";
+import { ShineText } from "../ui/ShineText";
 
 const SPRING = { type: "spring", stiffness: 320, damping: 24 } as const;
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -75,7 +76,7 @@ export function ContactChannels({
         <div className="relative">
           <p className="text-sm font-black text-text">راه‌های ارتباطی</p>
           <p className="mt-1.5 text-xs leading-6 text-text-muted">
-            مستقیم پیام بدهید یا از فرم کنار صفحه استفاده کنید.
+            <ShineText>مستقیم پیام بدهید یا از فرم کنار صفحه استفاده کنید.</ShineText>
           </p>
 
           <ul className="mt-6 flex flex-col gap-2.5">

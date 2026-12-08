@@ -2,7 +2,8 @@
 
 import { motion, useReducedMotion } from "motion/react";
 import { ArrowLeft } from "lucide-react";
-import { ButtonLink } from "../ui/Button";
+import { SectionLink } from "../ui/SectionLink";
+import { ShineText } from "../ui/ShineText";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -27,16 +28,16 @@ export function CaseCta() {
             اپ بعدی می‌تواند مال شما باشد
           </h2>
           <p className="text-sm leading-8 text-text-muted sm:text-base">
-            از ایده تا انتشار کنار شما هستیم؛ محصول، طراحی و توسعه در یک مسیر.
+            <ShineText>از ایده تا انتشار کنار شما هستیم؛ محصول، طراحی و توسعه در یک مسیر.</ShineText>
           </p>
           <div className="mt-1 flex flex-wrap items-center justify-center gap-3">
-            <ButtonLink href="/contact" size="lg">
+            <SectionLink href="/contact" size="lg">
               شروع همکاری
               <ArrowLeft className="h-4 w-4" />
-            </ButtonLink>
-            <ButtonLink href="/portfolio" variant="secondary" size="lg">
+            </SectionLink>
+            <SectionLink href="/portfolio" variant="secondary" size="lg">
               همه نمونه‌کارها
-            </ButtonLink>
+            </SectionLink>
           </div>
         </div>
       </motion.div>

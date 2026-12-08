@@ -54,7 +54,10 @@ export async function getSiteSettings(): Promise<CmsSiteSettings> {
   try {
     const res = await fetch(
       `${PAYLOAD_URL}/api/site/settings?tenant=${encodeURIComponent(CURRENT_TENANT)}`,
-      { next: { revalidate: REVALIDATE_SECONDS, tags: [`cms:${CURRENT_TENANT}`] } },
+      // In dev, a failed background revalidation is reported by Next outside this catch.
+      process.env.NODE_ENV === "development"
+        ? { cache: "no-store" }
+        : { next: { revalidate: REVALIDATE_SECONDS, tags: [`cms:${CURRENT_TENANT}`] } },
     );
     if (!res.ok) throw new Error(`settings ${res.status}`);
     const data = (await res.json()) as Partial<{

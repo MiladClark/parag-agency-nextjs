@@ -1,6 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion } from "motion/react";
+import { ShineText } from "../ui/ShineText";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -41,7 +42,7 @@ export function ContactHero({
               transition={{ duration: 0.7, delay: 0.08, ease: EASE }}
               className="mt-5 max-w-xl text-base leading-8 text-text-muted sm:text-lg"
             >
-              {subtitle}
+              <ShineText>{subtitle}</ShineText>
             </motion.p>
           )}
         </div>

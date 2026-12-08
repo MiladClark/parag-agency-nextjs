@@ -2,7 +2,7 @@
 
 import type { PortfolioItem } from "../../content/types";
 import { Section } from "../ui/Section";
-import { ButtonLink } from "../ui/Button";
+import { SectionLink } from "../ui/SectionLink";
 import { PortfolioCarousel } from "./PortfolioCarousel";
 import "./home-portfolio.css";
 
@@ -14,9 +14,9 @@ export function PortfolioParallax({ portfolio }: { portfolio: PortfolioItem[] })
       <PortfolioCarousel items={portfolio} />
 
       <div className="mt-12 flex justify-center lg:hidden">
-        <ButtonLink href="/portfolio" variant="secondary">
+        <SectionLink href="/portfolio" variant="secondary">
           مشاهده همه نمونه‌کارها
-        </ButtonLink>
+        </SectionLink>
       </div>
     </Section>
   );

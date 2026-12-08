@@ -4,7 +4,9 @@ import Image from "next/image";
 import { motion, useReducedMotion } from "motion/react";
 import type { PortfolioItem } from "../../content/types";
 import { SectionLabel } from "../ui/Section";
+import { ShineText } from "../ui/ShineText";
 import { ButtonLink } from "../ui/Button";
+import { SectionLink } from "../ui/SectionLink";
 import { ArrowLeft } from "lucide-react";
 import { PortfolioVectorField } from "./PortfolioVectorField";
 import { canOptimizeImage } from "../../lib/imageSource";
@@ -57,7 +59,7 @@ export function PortfolioStageHero({
               transition={{ duration: 0.65, delay: 0.1, ease: EASE }}
               className="mt-5 max-w-xl text-base leading-8 text-text-muted"
             >
-              {subtitle}
+              <ShineText>{subtitle}</ShineText>
             </motion.p>
           )}
           <motion.div
@@ -70,9 +72,9 @@ export function PortfolioStageHero({
               مشاهده پروژه‌ها
               <ArrowLeft className="h-4 w-4" />
             </ButtonLink>
-            <ButtonLink href="/contact" variant="secondary" size="lg">
+            <SectionLink href="/contact" variant="secondary" size="lg">
               پروژه مشابه
-            </ButtonLink>
+            </SectionLink>
           </motion.div>
         </div>
 

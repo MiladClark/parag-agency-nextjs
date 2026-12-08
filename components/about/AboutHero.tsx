@@ -2,7 +2,8 @@
 
 import { motion, useReducedMotion } from "motion/react";
 import { ArrowLeft } from "lucide-react";
-import { ButtonLink } from "../ui/Button";
+import { SectionLink } from "../ui/SectionLink";
+import { ShineText } from "../ui/ShineText";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -47,7 +48,7 @@ export function AboutHero({
               transition={{ duration: 0.7, delay: 0.08, ease: EASE }}
               className="mt-5 max-w-xl text-base leading-8 text-text-muted sm:text-lg"
             >
-              {subtitle}
+              <ShineText>{subtitle}</ShineText>
             </motion.p>
           )}
           {(cta || secondaryCta) && (
@@ -58,15 +59,15 @@ export function AboutHero({
               className="mt-8 flex flex-wrap items-center gap-3"
             >
               {cta && (
-                <ButtonLink href={cta.href} size="lg">
+                <SectionLink href={cta.href} size="lg">
                   {cta.label}
                   <ArrowLeft className="h-4 w-4" />
-                </ButtonLink>
+                </SectionLink>
               )}
               {secondaryCta && (
-                <ButtonLink href={secondaryCta.href} variant="secondary" size="lg">
+                <SectionLink href={secondaryCta.href} variant="secondary" size="lg">
                   {secondaryCta.label}
-                </ButtonLink>
+                </SectionLink>
               )}
             </motion.div>
           )}

@@ -1,0 +1,100 @@
+/* From Uiverse.io by Ashon-G - https://uiverse.io/Ashon-G/mean-mayfly-77
+   MIT License, Copyright (c) Ashon-G (Vashon Gonzales) */
+
+.link {
+  --orbit-duration: 7s;
+  --link-green: color-mix(in srgb, var(--accent) 52%, #043f31);
+  --link-teal: light-dark(#377569, #137467);
+  --link-plum: light-dark(#835168, #6e3d5a);
+  --link-mint: light-dark(#43a37b, #3e9a70);
+  min-block-size: 2.75rem;
+  color: var(--link-ink);
+  background: radial-gradient(ellipse at center, var(--link-center), var(--link-edge) 85%);
+  box-shadow: 0 0 14px var(--link-halo);
+}
+
+.primary {
+  --link-ink: #f5fff7;
+  --link-center: light-dark(#12613e, #0d5035);
+  --link-edge: #083527;
+  --link-halo: color-mix(in srgb, var(--accent) 26%, transparent);
+  --link-rim-top: rgb(103 211 153 / 24%);
+  --link-rim-bottom: rgb(3 33 24 / 55%);
+  --link-orb-opacity: 64%;
+}
+
+.secondary {
+  --link-ink: var(--text);
+  --link-center: var(--panel);
+  --link-edge: var(--surface);
+  --link-halo: color-mix(in srgb, var(--accent) 9%, transparent);
+  --link-rim-top: light-dark(rgb(255 255 255 / 58%), rgb(134 198 162 / 12%));
+  --link-rim-bottom: color-mix(in srgb, var(--border) 56%, transparent);
+  --link-orb-opacity: 25%;
+}
+
+.link:hover,
+.link:focus-visible {
+  --orbit-duration: 1400ms;
+}
+
+.link::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 3px 12px var(--link-rim-top),
+    inset 0 -3px 4px var(--link-rim-bottom);
+}
+
+.orbs {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: inline-size;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.orb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--orb-color) var(--link-orb-opacity), transparent);
+  filter: blur(var(--orb-blur));
+  translate: var(--orb-start);
+  animation: orbit var(--orbit-duration) linear infinite;
+}
+
+.label {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  text-align: center;
+}
+
+.label > svg { flex-shrink: 0; }
+
+@keyframes orbit {
+  33% { translate: var(--orb-middle); }
+  66% { translate: var(--orb-end); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orb { animation: none; }
+}
+
+@media (forced-colors: active) {
+  .orbs,
+  .link::before { display: none; }
+  .link { outline: 1px solid LinkText; }
+}

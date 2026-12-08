@@ -4,14 +4,29 @@ import { useSyncExternalStore } from "react";
 import { applyTheme, setStoredTheme, DEFAULT_THEME, type ThemeId } from "./theme";
 import { switchThemeWithTransition } from "./themeTransition";
 
+const listeners = new Set<() => void>();
+let observer: MutationObserver | undefined;
+
 function snapshot(): ThemeId {
-  return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+  return document.documentElement.dataset.theme === "light" ? "light" : DEFAULT_THEME;
 }
+
 function subscribe(notify: () => void) {
-  const observer = new MutationObserver(notify);
-  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-  return () => observer.disconnect();
+  listeners.add(notify);
+  if (!observer) {
+    observer = new MutationObserver(() => listeners.forEach(listener => listener()));
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  }
+
+  return () => {
+    listeners.delete(notify);
+    if (listeners.size === 0) {
+      observer?.disconnect();
+      observer = undefined;
+    }
+  };
 }
+
 const serverSnapshot = () => DEFAULT_THEME;
 
 export function useTheme() {

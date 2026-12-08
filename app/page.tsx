@@ -4,8 +4,7 @@ import { buildMetadata } from "@/lib/seo";
 import { AmbientBackground } from "@/components/home/AmbientBackground";
 import { HomeSmoothScroll } from "@/components/home/HomeSmoothScroll";
 import { ScrollJourneyLine } from "@/components/home/ScrollJourneyLine";
-import { CinematicHero } from "@/components/home/CinematicHero";
-import { ManifestoReveal } from "@/components/home/ManifestoReveal";
+import { HomeIntro } from "@/components/home/HomeIntro";
 import { JourneySteps } from "@/components/home/JourneySteps";
 import { ServicesList } from "@/components/home/ServicesList";
 import { StatsBand } from "@/components/home/StatsBand";
@@ -45,8 +44,7 @@ export default async function Page() {
       <HomeSmoothScroll />
       <div className="relative">
         <ScrollJourneyLine />
-        <CinematicHero hero={page!.hero} />
-        <ManifestoReveal />
+        <HomeIntro hero={page!.hero} />
         <JourneySteps />
         <ServicesList services={services} />
         <StatsBand />

@@ -3,7 +3,9 @@
 import { motion } from "motion/react";
 import { Section } from "../ui/Section";
 import { ButtonGroup, ButtonLink, groupItem } from "../ui/Button";
+import { SectionLink } from "../ui/SectionLink";
 import { Icon } from "../ui/Icon";
+import { ShineText } from "../ui/ShineText";
 import { useLiteMotion } from "../../lib/useMediaQuery";
 
 export function FinalCta() {
@@ -67,17 +69,17 @@ export function FinalCta() {
                 className="max-w-xl text-sm leading-7 text-text-muted sm:text-lg sm:leading-8"
                 style={lite ? undefined : { transform: "translateZ(30px)" }}
               >
-                بیایید دربارهٔ اهداف کسب‌وکارتان صحبت کنیم و مسیر رشد دیجیتال شما را با هم ترسیم کنیم.
+                <ShineText>بیایید دربارهٔ اهداف کسب‌وکارتان صحبت کنیم و مسیر رشد دیجیتال شما را با هم ترسیم کنیم.</ShineText>
               </p>
               <div
                 className="mt-2 flex w-full items-center justify-center"
                 style={lite ? undefined : { transform: "translateZ(60px)" }}
               >
                 <ButtonGroup>
-                  <ButtonLink href="/contact" size="lg" className={groupItem}>
+                  <SectionLink href="/contact" size="lg" className={groupItem}>
                     همکاری با ما
                     <Icon name="arrow-left" />
-                  </ButtonLink>
+                  </SectionLink>
                   <ButtonLink href="/services" variant="ghost" size="lg" className={groupItem}>
                     خدمات ما
                   </ButtonLink>

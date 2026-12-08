@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpLeft, Check, Copy, MapPin } from "lucide-react";
 import { directionsUrl, phoneHref, type CmsContact } from "@/lib/contact";
+import { ShineText } from "../ui/ShineText";
 import "./agency-location.css";
 
 const AgencyOfficeMap = dynamic(() => import("./AgencyOfficeMap"), {
@@ -45,10 +46,10 @@ export function AgencyLocation({ contact }: { contact: CmsContact }) {
     <section ref={section} className="agency-location" aria-labelledby="agency-location-title">
       <div className="agency-location-heading">
         <div>
-          <p className="agency-location-eyebrow"><MapPin size={15} strokeWidth={1.5} /> یک قرار، از نزدیک</p>
+          <p className="agency-location-eyebrow"><MapPin size={15} strokeWidth={1.5} /> <ShineText>یک قرار، از نزدیک</ShineText></p>
           <h2 id="agency-location-title">مسیرتان به <span>پاراگ</span> می‌رسد.</h2>
         </div>
-        <p>برای دیدار حضوری، پیش از آمدن با ما هماهنگ کنید.</p>
+        <p><ShineText>برای دیدار حضوری، پیش از آمدن با ما هماهنگ کنید.</ShineText></p>
       </div>
 
       <div className="agency-location-stage">

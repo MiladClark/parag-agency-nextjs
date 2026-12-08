@@ -2,6 +2,7 @@
 
 import { motion, useReducedMotion } from "motion/react";
 import { Icon } from "../ui/Icon";
+import { ShineText } from "../ui/ShineText";
 import type { JourneyStep } from "../../content/data/home";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -42,7 +43,7 @@ export function AboutApproach({
             transition={{ duration: 0.55, delay: 0.06, ease: EASE }}
             className="mt-3 text-sm leading-7 text-text-muted sm:text-base"
           >
-            {body}
+            <ShineText>{body}</ShineText>
           </motion.p>
         </div>
 

@@ -32,6 +32,7 @@
 # ── IDE / سیستم‌عامل ─────────────────────────────────────────────────────────
 .DS_Store
 Thumbs.db
+Desktop.ini
 
 # ── لاگ و کلید ────────────────────────────────────────────────────────────────
 npm-debug.log*
@@ -50,11 +51,16 @@ next-env.d.ts
 .well-known/
 
 # Local scratch files, caches and generated verification output
+/.claude/launch.json
 /.local/
 /.cache/
+/.pnpm-store/
+/.eslintcache
 /tmp/
 /temp/
 *.log
+*.log.*
+*.tmp
 /test-results/
 /playwright-report/
 /blob-report/

@@ -30,7 +30,6 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
-  output: "standalone",
   images: {
     formats: ["image/webp"],
     qualities: [75, 90],

@@ -3,6 +3,7 @@ import NextLink from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Star } from "lucide-react";
+import { ShineText } from "@/components/ui/ShineText";
 import { getContentRepository } from "@/content/repository";
 import { buildMetadata, SITE_NAME, SITE_URL } from "@/lib/seo";
 import { decodeSlugParam } from "@/lib/slug";
@@ -166,7 +167,7 @@ export default async function Page({ params }: { params: Params }) {
               {post.title}
             </h1>
             <p className="max-w-[62ch] text-base leading-8 text-text-muted sm:text-lg sm:leading-9">
-              {post.excerpt}
+              <ShineText>{post.excerpt}</ShineText>
             </p>
 
             <div className="mt-1 flex items-start gap-3 sm:items-center sm:gap-4">

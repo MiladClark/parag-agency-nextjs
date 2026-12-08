@@ -7,7 +7,7 @@ import { postCategoryTitle } from "../../content/data/blog";
 import { formatJalaliDate, estimateReadingMinutes, toPersianDigits } from "../../lib/format";
 import { Section } from "../ui/Section";
 import { SectionIntro } from "../ui/SectionIntro";
-import { ButtonLink } from "../ui/Button";
+import { SectionLink } from "../ui/SectionLink";
 import { TiltCard } from "../ui/TiltCard";
 import { ArrowLeft, Clock } from "lucide-react";
 import { useLiteMotion } from "../../lib/useMediaQuery";
@@ -28,10 +28,10 @@ export function LatestPosts({ posts }: { posts: BlogPost[] }) {
           accent="بلاگ پاراگ"
           body="ایده‌ها، استراتژی‌ها و درس‌هایی از پروژه‌های واقعی رشد دیجیتال."
         />
-        <ButtonLink href="/blog" variant="secondary" className="shrink-0 self-start sm:self-auto">
+        <SectionLink href="/blog" variant="secondary" className="shrink-0 self-start sm:self-auto">
           همه مقالات
           <ArrowLeft className="h-4 w-4" />
-        </ButtonLink>
+        </SectionLink>
       </div>
 
       {/* Cards carry cover images, so they render visible: no entrance reveal

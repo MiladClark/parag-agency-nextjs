@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import { useLiteMotion } from "../../lib/useMediaQuery";
+import { useTheme } from "../../lib/useTheme";
 
 const CX = 400;
 const CY = 200;
@@ -74,19 +75,6 @@ const PALETTES: Record<"dark" | "light", Palette> = {
   },
 };
 
-function useThemeId(): "dark" | "light" {
-  const [theme, setTheme] = useState<"dark" | "light">("dark");
-  useEffect(() => {
-    const read = () =>
-      setTheme(document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark");
-    read();
-    const obs = new MutationObserver(read);
-    obs.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-    return () => obs.disconnect();
-  }, []);
-  return theme;
-}
-
 const seeded = (n: number) => Math.abs(Math.sin(n * 43.7587)) % 1;
 
 /* ---------------------------------------------------------------------------
@@ -157,7 +145,7 @@ const LINES = [
   { id: "infLine3", d: lemniscate(A + 10, 0.84), rotate: -2.5, ci: 2, width: 0.9, opacity: 0.55 },
 ];
 
-const ROTATE = -45;
+export const NEON_HERO_TILT = -45;
 const GUIDE_LEN = pathLength(A, 0.92);
 
 const PATH_FLARE = [
@@ -238,8 +226,8 @@ function useIdleWhenOffscreen<T extends HTMLElement>() {
   return ref;
 }
 
-export function NeonInfinity() {
-  const theme = useThemeId();
+export function NeonInfinity({ enter = true, breathe = true }: { enter?: boolean; breathe?: boolean } = {}) {
+  const { theme } = useTheme();
   const lite = useLiteMotion();
   const root = useIdleWhenOffscreen<HTMLDivElement>();
   const C = PALETTES[theme];
@@ -266,14 +254,14 @@ export function NeonInfinity() {
           they sit on separate elements instead of fighting over one. Tailwind's
           `scale-110` uses the standalone `scale` property and composes with
           both. */}
-      <div className="neon-enter w-full max-w-3xl lg:scale-110">
+      <div className={`w-full max-w-3xl lg:scale-110 ${enter ? "neon-enter" : ""}`}>
         {/* Keep this class list a plain literal. Tailwind scans source text for
             candidates, so building it with a template literal hid
             `overflow-visible` behind `${`, the utility stopped being generated,
             and the SVG fell back to the UA stylesheet's `svg { overflow:
             hidden }` — which clipped the top and bottom off the figure. The
             breathing is gated in CSS instead of here for the same reason. */}
-        <svg viewBox="0 0 800 400" className="w-full overflow-visible neon-breathe" aria-hidden>
+        <svg viewBox="0 0 800 400" className={breathe ? "w-full overflow-visible neon-breathe" : "w-full overflow-visible"} aria-hidden>
           <defs>
             {/* Filter regions are sized to ~3 sigma of their own blur plus slack
                 rather than to the round percentages they started as. The region
@@ -322,7 +310,7 @@ export function NeonInfinity() {
             )}
           </defs>
 
-          <g transform={`rotate(${ROTATE} ${CX} ${CY})`}>
+          <g transform={`rotate(${NEON_HERO_TILT} ${CX} ${CY})`}>
             <path d={HALO} fill="none" stroke={C.halo} strokeWidth="18" opacity="0.22" filter="url(#neonGlowSoft)" />
 
             <g filter="url(#neonGlow)">

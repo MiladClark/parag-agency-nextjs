@@ -1,41 +1,69 @@
 "use client";
 
-import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type PointerEvent } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { PortfolioItem } from "../../content/types";
 import { useMediaQuery } from "../../lib/useMediaQuery";
 import { HomePortfolioCard } from "./HomePortfolioCard";
 import { SectionIntro } from "../ui/SectionIntro";
-import { ButtonLink } from "../ui/Button";
+import { SectionLink } from "../ui/SectionLink";
+
+type RailGeometry = {
+  width: number;
+  maxScroll: number;
+  cards: { left: number; right: number }[];
+};
 
 /** Original implementation of the supplied visual reference, without Pro source. */
 export function PortfolioCarousel({ items }: { items: PortfolioItem[] }) {
   const railRef = useRef<HTMLDivElement>(null);
+  const geometry = useRef<RailGeometry | null>(null);
   const drag = useRef<{ x: number; left: number; active: boolean } | null>(null);
   const suppressClick = useRef(false);
   const reduced = useMediaQuery("(prefers-reduced-motion: reduce)");
   const [position, setPosition] = useState({ previous: false, next: items.length > 1, fadeLeft: items.length > 1, fadeRight: false });
 
+  const updatePosition = useCallback((scrollLeft: number) => {
+    if (!geometry.current) return;
+    const { width, maxScroll, cards } = geometry.current;
+    const distance = Math.min(maxScroll, Math.abs(scrollLeft));
+    const rightEdge = scrollLeft + width;
+    const previous = distance > 2;
+    const next = maxScroll - distance > 2;
+    const fadeLeft = cards.some(card => card.left < scrollLeft - 1 && card.right > scrollLeft + 1);
+    const fadeRight = cards.some(card => card.left < rightEdge - 1 && card.right > rightEdge + 1);
+
+    setPosition(current =>
+      current.previous === previous && current.next === next &&
+      current.fadeLeft === fadeLeft && current.fadeRight === fadeRight
+        ? current
+        : { previous, next, fadeLeft, fadeRight }
+    );
+  }, []);
+
   useEffect(() => {
     const rail = railRef.current;
     if (!rail) return;
-    const update = () => {
-      const max = rail.scrollWidth - rail.clientWidth;
-      const distance = Math.min(max, Math.abs(rail.scrollLeft));
+    const measure = () => {
+      const scrollLeft = rail.scrollLeft;
       const bounds = rail.getBoundingClientRect();
-      const cards = Array.from(rail.children, card => card.getBoundingClientRect());
-      const previous = distance > 2;
-      const next = max - distance > 2;
-      const fadeLeft = cards.some(r => r.left < bounds.left - 1 && r.right > bounds.left + 1);
-      const fadeRight = cards.some(r => r.right > bounds.right + 1 && r.left < bounds.right - 1);
-      setPosition(old => old.previous === previous && old.next === next && old.fadeLeft === fadeLeft && old.fadeRight === fadeRight ? old : { previous, next, fadeLeft, fadeRight });
+      // Store card edges at scrollLeft = 0, including the negative RTL scroll range.
+      const origin = bounds.left - scrollLeft;
+      geometry.current = {
+        width: bounds.width,
+        maxScroll: Math.max(0, rail.scrollWidth - rail.clientWidth),
+        cards: Array.from(rail.children, card => {
+          const { left, right } = card.getBoundingClientRect();
+          return { left: left - origin, right: right - origin };
+        }),
+      };
+      updatePosition(scrollLeft);
     };
-    update();
-    rail.addEventListener("scroll", update, { passive: true });
-    const observer = new ResizeObserver(update);
+    measure();
+    const observer = new ResizeObserver(measure);
     observer.observe(rail);
-    return () => { rail.removeEventListener("scroll", update); observer.disconnect(); };
-  }, [items.length]);
+    return () => observer.disconnect();
+  }, [items, updatePosition]);
 
   const move = (direction: number) => {
     const rail = railRef.current;
@@ -62,7 +90,7 @@ export function PortfolioCarousel({ items }: { items: PortfolioItem[] }) {
           className="showcase8-intro"
           align="start" label="نمونه‌کارها" title="داستان‌هایی از" accent="رشد واقعی"
           body="نگاهی به چند پروژه‌ای که از ایده تا نتیجه جلو بردیم."
-          action={<div className="hidden shrink-0 lg:block"><ButtonLink href="/portfolio" variant="secondary">مشاهده همه نمونه‌کارها</ButtonLink></div>}
+          action={<div className="hidden shrink-0 lg:block"><SectionLink href="/portfolio" variant="secondary">مشاهده همه نمونه‌کارها</SectionLink></div>}
         />
         <div className="showcase8-controls">
           <button type="button" onClick={() => move(-1)} disabled={!position.next} aria-label="نمونه‌کار بعدی" aria-controls="home-portfolio-rail"><ArrowLeft size={18} strokeWidth={1.5} /></button>
@@ -80,6 +108,7 @@ export function PortfolioCarousel({ items }: { items: PortfolioItem[] }) {
           role="group"
           aria-label="برای مرور نمونه‌کارها به چپ یا راست حرکت کنید"
           data-lenis-prevent-horizontal
+          onScroll={event => updatePosition(event.currentTarget.scrollLeft)}
           onPointerDown={event => {
             if (event.pointerType !== "mouse" || event.button !== 0) return;
             suppressClick.current = false;

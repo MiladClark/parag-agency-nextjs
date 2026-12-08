@@ -5,9 +5,10 @@ import { notFound } from "next/navigation";
 import { getContentRepository } from "@/content/repository";
 import { buildMetadata } from "@/lib/seo";
 import { Container, Section } from "@/components/ui/Section";
+import { ShineText } from "@/components/ui/ShineText";
 import { Reveal } from "@/components/Reveal";
 import { Icon } from "@/components/ui/Icon";
-import { ButtonLink } from "@/components/ui/Button";
+import { SectionLink } from "@/components/ui/SectionLink";
 
 type Params = Promise<{ slug: string }>;
 
@@ -61,7 +62,7 @@ export default async function Page({ params }: { params: Params }) {
             <h1 className="text-4xl font-extrabold leading-tight text-text sm:text-5xl">
               {service.title}
             </h1>
-            <p className="text-lg leading-9 text-text-muted">{service.excerpt}</p>
+            <p className="text-lg leading-9 text-text-muted"><ShineText>{service.excerpt}</ShineText></p>
           </div>
         </Container>
       </section>
@@ -89,9 +90,9 @@ export default async function Page({ params }: { params: Params }) {
                 </li>
               ))}
             </ul>
-            <ButtonLink href="/contact" className="mt-7 w-full">
+            <SectionLink href="/contact" className="mt-7 w-full">
               درخواست این خدمت
-            </ButtonLink>
+            </SectionLink>
           </Reveal>
         </div>
       </Section>

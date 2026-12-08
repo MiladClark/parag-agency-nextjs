@@ -2,7 +2,8 @@
 import NextLink from "next/link";
 import { ArrowUpLeft } from "lucide-react";
 import type { PortfolioItem } from "../../content/types";
-import { ButtonLink } from "../ui/Button";
+import { SectionLink } from "../ui/SectionLink";
+import { ShineText } from "../ui/ShineText";
 
 export function PortfolioSimple({ item }: { item: PortfolioItem }) {
   return (
@@ -20,7 +21,7 @@ export function PortfolioSimple({ item }: { item: PortfolioItem }) {
         </span>
         <h1 className="mt-5 text-3xl font-black leading-snug text-text sm:text-5xl">{item.title}</h1>
         {item.client && <p className="mt-3 text-sm text-text-muted">{item.client}</p>}
-        <p className="mt-6 text-base leading-8 text-text-muted">{item.summary}</p>
+        <p className="mt-6 text-base leading-8 text-text-muted"><ShineText>{item.summary}</ShineText></p>
         <div className="mt-6 flex flex-wrap gap-2">
           {item.tags.map((tag) => (
             <span
@@ -32,9 +33,9 @@ export function PortfolioSimple({ item }: { item: PortfolioItem }) {
           ))}
         </div>
         <div className="mt-10">
-          <ButtonLink href="/contact" size="lg">
+          <SectionLink href="/contact" size="lg">
             گفتگو درباره پروژه مشابه
-          </ButtonLink>
+          </SectionLink>
         </div>
       </div>
     </div>
