@@ -29,7 +29,7 @@
 .pn-partner-card-brand { position: relative; z-index: 1; display: grid; place-items: center; flex: 1; min-height: 120px; }
 /* Optical weights: a square open symbol needs more height than a dense wordmark. */
 .pn-partner-card-brand img { display: block; width: auto; max-width: 190px; height: 88px; object-fit: contain; user-select: none; pointer-events: none; }
-.pn-partner-card[data-partner="parag-agency"] .pn-partner-card-brand img { height: 62px; }
+.pn-partner-card[data-partner="parag-pro"] .pn-partner-card-brand img { height: 62px; }
 .pn-partner-card[data-partner="iranrender"] .pn-partner-card-brand img { height: 34px; filter: brightness(1.6); }
 .pn-partner-card-copy { position: relative; z-index: 1; min-height: 75px; }
 .pn-partner-card-copy h3 { margin: 0; color: #edf7ef; font: 800 23px/1.7 var(--font-sans),sans-serif; }

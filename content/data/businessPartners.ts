@@ -14,14 +14,14 @@ export const businessPartners = {
     },
     {
       "id": "parag-pro",
-      "name": "پاراگ پرو",
+      "name": "پــــــاراگ",
       "href": "https://parag.pro/",
-      "darkLogo": "/partners/parag-pro.svg",
+      "darkLogo": "/partners/parag-pro-wordmark.svg",
       "role": "شبکه و فناوری اطلاعات"
     },
     {
       "id": "iranrender",
-      "name": "ایران رندر",
+      "name": "فروشگاه ایران رندر",
       "href": "https://iranrender.com/",
       "darkLogo": "/partners/iranrender-dark.svg",
       "role": "فروشگاه بزرگ سخت‌افزار و کامپیوتر"
