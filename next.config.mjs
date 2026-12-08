@@ -1,4 +1,4 @@
-import type { NextConfig } from "next";
+// Hostinger's build host needs to load this configuration directly as JavaScript.
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Response headers.
@@ -15,6 +15,7 @@ import type { NextConfig } from "next";
 const isProduction = process.env.NODE_ENV === "production";
 
 const cmsOrigin = process.env.NEXT_PUBLIC_PAYLOAD_URL || "http://localhost:3601";
+const cmsUrl = new URL(cmsOrigin);
 
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
@@ -29,7 +30,8 @@ const securityHeaders = [
     : []),
 ];
 
-const nextConfig: NextConfig = {
+/** @type {import("next").NextConfig} */
+const nextConfig = {
   images: {
     formats: ["image/webp"],
     qualities: [75, 90],
@@ -37,17 +39,12 @@ const nextConfig: NextConfig = {
     // without a revalidation round trip. CMS media URLs carry ?v=updatedAt, so
     // a replaced upload still refreshes; replace public/ images under a new name.
     minimumCacheTTL: 2678400,
-    remotePatterns: [{ protocol: new URL(cmsOrigin).protocol.slice(0, -1) as "http" | "https", hostname: new URL(cmsOrigin).hostname, port: new URL(cmsOrigin).port }],
+    remotePatterns: [{
+      protocol: /** @type {"http" | "https"} */ (cmsUrl.protocol.slice(0, -1)),
+      hostname: cmsUrl.hostname,
+      port: cmsUrl.port,
+    }],
   },
-  // Turbopack runs PostCSS in a child process and talks to it over a loopback
-  // socket. On the production host that process exits 0 before the handshake,
-  // which panics the build on the first CSS file (site-status.css). Worker
-  // threads keep the same PostCSS pipeline inside this process.
-  // Build only: under `next dev` the worker-thread runtime cannot find its IPC
-  // port (ERR_SOCKET_BAD_PORT, NaN) and the first page compile hangs forever.
-  experimental: isProduction
-    ? { turbopackPluginRuntimeStrategy: "workerThreads" }
-    : {},
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
